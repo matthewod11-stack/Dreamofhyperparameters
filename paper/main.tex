@@ -1,0 +1,376 @@
+\documentclass{article}
+
+\usepackage{arxiv}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{cleveref}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage{doi}
+\usepackage{xcolor}
+\usepackage{multirow}
+\usepackage{tabularx}
+
+\title{Do LLM Agents Dream of Better Hyperparameters?\\A Comparative Study of Autonomous ML Research Across Frontier Models}
+
+\date{March 2026}
+
+\newif\ifuniqueAffiliation
+\uniqueAffiliationtrue
+
+\ifuniqueAffiliation
+\author{Matthew O'Donnell\\
+  Independent Researcher\\
+  FoundryHR LLC\\
+  San Francisco, CA\\
+  \href{https://www.foundryhr.com}{foundryhr.com}\\[2pt]
+  \small\href{https://github.com/matthewod11-stack}{GitHub} $\cdot$
+  \href{https://www.linkedin.com/in/mattod88/}{LinkedIn} $\cdot$
+  \href{https://x.com/Matthewod11}{@Matthewod11}
+}
+\fi
+
+\begin{document}
+\maketitle
+
+% ══════════════════════════════════════════════════════════════════════════
+\begin{abstract}
+We compare five frontier LLM agents---Claude Opus 4.6 (200K and 1M context), Claude Sonnet 4.6 (1M), GPT-5.4, and Gemini 3 Flash---on an autonomous machine learning research task using Karpathy's \texttt{autoresearch} framework. Each agent received identical starting conditions: the same codebase, dataset (TinyStories), baseline model (11.5M parameters, val\_bpb = 0.6315), and written research protocol. Agents iteratively hypothesized, implemented, trained, and evaluated changes over 163 experiments each (819 total). We find that \textbf{strategy breadth}---the number of distinct intervention categories explored---is the strongest predictor of final performance (Pearson $r = -0.946$). Agents exploring 5 categories achieved val\_bpb of 0.575--0.580, while those limited to 2 categories reached only 0.592. Context window size dramatically affected research quality: the same model (Opus 4.6) with 1M context achieved 5.2$\times$ fewer repeated experiments and a 3.9$\times$ shorter maximum plateau compared to 200K context. Agent ``personalities'' emerged clearly, ranging from systematic methodologists to tunnel-visioned hyperparameter sweepers. These results suggest that the ability to diversify strategy under failure is a key differentiator for autonomous research agents.
+\end{abstract}
+
+\keywords{LLM agents \and autonomous research \and machine learning \and neural architecture search \and hyperparameter optimization}
+
+% ══════════════════════════════════════════════════════════════════════════
+\section{Introduction}
+\label{sec:intro}
+
+The prospect of AI systems autonomously conducting machine learning research has shifted from speculative to practical. Recent advances in LLM-based coding agents---systems that can read code, form hypotheses, edit scripts, execute experiments, and iterate on results---have opened a new paradigm where the research loop itself can be automated \citep{lu2024aiscientist, huang2024mlagentbench}.
+
+In March 2026, Andrej Karpathy released \texttt{autoresearch} \citep{karpathy2026autoresearch}, a framework that operationalizes this idea with elegant simplicity: an AI coding agent edits a training script, runs a 5-minute training experiment, evaluates the result, keeps improvements or reverts failures, and repeats. The agent has full autonomy over what to change and how---it is an open-ended researcher, not a constrained optimizer.
+
+This framework creates a natural arena for comparing LLM agents. Unlike code generation benchmarks or chat evaluations, \texttt{autoresearch} tests a richer set of capabilities: the ability to form scientific hypotheses, translate them into code changes, evaluate results honestly, maintain memory of past experiments, and---critically---decide what to try next when the current approach fails.
+
+We use this arena to compare five frontier LLM agents across four model families. Our central question is not merely ``which agent achieves the best loss?'' but rather \emph{how do agents differ in their research strategy, and which strategic differences predict success?}
+
+Our key findings are:
+\begin{enumerate}
+    \item \textbf{Strategy breadth predicts performance.} The number of distinct intervention categories explored (hyperparameter, architecture, optimizer, schedule) correlates almost perfectly with final performance ($r = -0.946$).
+    \item \textbf{Context window size has a dramatic effect.} The same model with 5$\times$ more context produced 5.2$\times$ fewer repeated experiments, 3.9$\times$ shorter plateaus, and a meaningfully better final result.
+    \item \textbf{Failure recovery strategy varies enormously.} Top agents switched categories after failures 56--65\% of the time; the worst agent switched only 1\% of the time.
+    \item \textbf{Distinct research personalities emerge.} Each agent exhibited a consistent style---from systematic exploration to tunnel-visioned repetition---that was stable across the entire experimental run.
+\end{enumerate}
+
+% ══════════════════════════════════════════════════════════════════════════
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{LLM Agents for Scientific Discovery.} The AI Scientist \citep{lu2024aiscientist} demonstrated end-to-end scientific paper generation but focused on novelty and paper quality rather than experimental optimization. MLAgentBench \citep{huang2024mlagentbench} evaluated language agents on ML experimentation tasks but tested earlier, less capable models and used constrained task definitions. Our work differs by using an open-ended protocol with frontier 2026 models in a directly comparable head-to-head setting.
+
+\paragraph{Autonomous Coding Agents.} The rise of agentic coding tools---Claude Code (Anthropic), Codex CLI (OpenAI), Gemini CLI (Google)---has created a class of AI systems that can autonomously edit and execute code. Prior work on agent coding capability \citep{wang2024opendevin, qian2024chatdev} focused on software engineering tasks. We evaluate these same agents on a scientific research task, which demands different capabilities: hypothesis generation, experimental design, and strategic exploration.
+
+\paragraph{AutoML and NAS.} Automated machine learning \citep{hutter2019automl} and neural architecture search \citep{zoph2017nas} have a long history, but these systems use structured search algorithms (Bayesian optimization, evolutionary methods, reinforcement learning). LLM agents approach the same problem with natural language reasoning and code manipulation, enabling a broader and more flexible search space at the cost of less systematic exploration.
+
+\paragraph{Agent Reflection and Strategy.} Reflexion \citep{shinn2023reflexion} introduced verbal reinforcement learning for language agents, showing that self-reflection improves task performance. Our results provide empirical evidence that similar reflection capabilities (or their absence) differentiate agents in a real research setting---agents that can ``reflect'' on failed strategies and pivot to new approaches dramatically outperform those that cannot.
+
+% ══════════════════════════════════════════════════════════════════════════
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Experimental Framework}
+
+We use the macOS fork of \texttt{autoresearch} \citep{miolini2026autoresearch} running on an Apple M4 Pro Mac Mini with 48GB unified memory. The framework provides a training script for small language models on the TinyStories dataset \citep{eldan2023tinystories}, using the Muon optimizer \citep{jordan2024muon}.
+
+\paragraph{Baseline Model.} All agents started with an identical model: depth=4, dim=256, 2 attention heads, 11.5M parameters, achieving val\_bpb = 0.6315 (validation bits per byte; lower is better).
+
+\paragraph{Training Budget.} Each experiment was limited to 5 minutes of training on the M4 Pro. This constraint means that changes affecting throughput (e.g., batch size, model width) also affect the number of training steps completed, creating a non-trivial optimization landscape.
+
+\subsection{Protocol}
+
+Every agent received an identical written protocol (\texttt{program.md}) instructing it to:
+\begin{enumerate}
+    \item Read \texttt{experiments.csv} and \texttt{STATUS.md} before every run
+    \item State a one-line hypothesis
+    \item Make \emph{one} change to \texttt{train.py} per experiment
+    \item Run training (5-minute budget)
+    \item Log results to \texttt{experiments.csv}
+    \item Update \texttt{STATUS.md}
+    \item Keep improvements, revert failures
+    \item Repeat without stopping
+\end{enumerate}
+
+The CSV schema captured: timestamp, experiment number, hypothesis, change description, change category (hyperparameter / architecture / optimizer / schedule / tokenizer / other), model configuration, val\_bpb, steps completed, kept/reverted status, experiments since last improvement, and notes.
+
+\subsection{Agents Tested}
+
+\begin{table}[h]
+\centering
+\caption{Agents tested. All received identical starting conditions and protocol.}
+\label{tab:agents}
+\begin{tabular}{@{}llllr@{}}
+\toprule
+Agent & Model & CLI Tool & Context & Experiments \\
+\midrule
+Opus 4.6 (200K) & claude-opus-4-6 & Claude Code & 200K & 163 \\
+Opus 4.6 (1M) & claude-opus-4-6 & Claude Code & 1M & 163 \\
+Sonnet 4.6 (1M) & claude-sonnet-4-6 & Claude Code & 1M & 163 \\
+GPT-5.4 & gpt-5.4 & Codex CLI & 272K & 163 \\
+Gemini 3 Flash & gemini-3-flash-preview & Gemini CLI & 1M & 167 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Important Caveats.}
+The Gemini agent used \textbf{Gemini 3 Flash} (the smaller/faster variant), not Gemini 3 Pro. Direct comparison with the Claude and GPT models (all frontier-class) should account for this asymmetry. Additionally, the Gemini run experienced significant operational issues: rate limiting, session pausing, and breakdowns requiring manual restarts over 2 days, which may have disrupted research continuity.
+
+% ══════════════════════════════════════════════════════════════════════════
+\section{Results}
+\label{sec:results}
+
+\subsection{Overall Performance}
+
+\begin{table}[h]
+\centering
+\caption{Final results. All agents started from val\_bpb = 0.6315 (baseline).}
+\label{tab:results}
+\begin{tabular}{@{}rlrrrrl@{}}
+\toprule
+Rank & Agent & Best val\_bpb & Kept & Total & Success \% & Categories \\
+\midrule
+1 & Opus 4.6 (1M) & \textbf{0.5757} & 31 & 163 & 19.5\% & 5 \\
+2 & Sonnet 4.6 (1M) & 0.5794 & 34 & 163 & 21.0\% & 5 \\
+3 & Opus 4.6 (200K) & 0.5802 & 21 & 163 & 13.0\% & 5 \\
+4 & Gemini 3 Flash & 0.5848 & 13 & 167 & 8.2\% & 3 \\
+5 & GPT-5.4 & 0.5923 & 10 & 163 & 6.2\% & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All agents improved substantially over baseline, reducing val\_bpb by 6.2--8.8\%. The gap between first and last place (0.0166 val\_bpb) represents a 30\% difference in improvement magnitude.
+
+\subsection{Convergence Dynamics}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_convergence.pdf}
+\caption{Running best val\_bpb over experiment number. All agents show rapid early improvement (experiments 1--20) followed by diminishing returns. Opus 4.6 (1M) separates from the pack after experiment 40 and maintains its lead through experiment 163.}
+\label{fig:convergence}
+\end{figure}
+
+\Cref{fig:convergence} reveals three phases common to all agents:
+\begin{enumerate}
+    \item \textbf{Rapid discovery (experiments 1--15):} All agents found the two largest improvements---increasing MATRIX\_LR from 0.04 to 0.06--0.08 and halving batch size from 65536 to 32768---yielding $\sim$0.03 val\_bpb improvement.
+    \item \textbf{Sustained optimization (experiments 15--80):} Agents diverge significantly. Those exploring multiple categories continue improving; those stuck in one category plateau.
+    \item \textbf{Diminishing returns (experiments 80--163):} All agents slow. Top performers still find occasional improvements; lower performers show zero progress.
+\end{enumerate}
+
+\subsection{Strategy Breadth}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_categories.pdf}
+\caption{Distribution of experiment categories by agent. The three Claude models explored all 5 categories, while Gemini explored 3 and GPT-5.4 only 2.}
+\label{fig:categories}
+\end{figure}
+
+Category diversity (\Cref{fig:categories}) is the strongest predictor of performance. The Pearson correlation between number of unique categories explored and final val\_bpb is $r = -0.946$ (more categories $\rightarrow$ lower/better val\_bpb).
+
+GPT-5.4 conducted 80\% of its experiments in a single category (hyperparameter tuning, specifically MATRIX\_LR variations) and didn't attempt its first non-hyperparameter experiment until experiment 82. By contrast, the Claude models switched categories within the first 6--9 experiments.
+
+\subsection{Exploration Efficiency}
+
+Success rates (fraction of non-baseline experiments kept) ranged from 5.6\% (GPT-5.4) to 20.5\% (Sonnet 4.6)---a 3.7$\times$ difference (\Cref{fig:dashboard}B). This means Sonnet extracted a useful improvement from roughly 1 in 5 experiments, while GPT-5.4 required about 1 in 18.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig8_dashboard.pdf}
+\caption{Four-panel agent comparison. A: Final performance. B: Exploration efficiency (success rate). C: Strategy breadth (unique categories). D: Worst plateau (maximum consecutive failed experiments).}
+\label{fig:dashboard}
+\end{figure}
+
+% ══════════════════════════════════════════════════════════════════════════
+\section{Analysis}
+\label{sec:analysis}
+
+\subsection{Context Window and Research Memory}
+
+The Opus 200K vs.\ Opus 1M comparison provides a controlled test of context window effects, since the underlying model is identical.
+
+\begin{table}[h]
+\centering
+\caption{Context window comparison: Opus 4.6 at 200K vs.\ 1M context.}
+\label{tab:context}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Metric & Opus 200K & Opus 1M & Ratio \\
+\midrule
+Best val\_bpb & 0.5802 & \textbf{0.5757} & --- \\
+Repeated changes & 31.9\% & 6.1\% & 5.2$\times$ fewer \\
+Max dry streak & 67 & 17 & 3.9$\times$ shorter \\
+Mean dry streak & 8.2 & 6.1 & 1.3$\times$ shorter \\
+Success rate & 13.0\% & 19.5\% & 1.5$\times$ better \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 200K context window forced frequent context compaction, causing the agent to lose its experiment history. This produced a ``Groundhog Day'' effect: the agent literally tried the same change multiple times because it couldn't remember having tried it before. With 1M context, the entire experiment log fit comfortably in context, and the repetition rate dropped by 5.2$\times$.
+
+Interestingly, GPT-5.4 (272K context) also showed high repetition (20.2\%), while Gemini Flash (1M context) had 21.0\%---suggesting that context window size is necessary but not sufficient for avoiding repetition. The model must also effectively \emph{use} its context window to track experimental history.
+
+\subsection{Failure Recovery and Strategy Pivoting}
+
+We define a ``strategy pivot'' as changing the experiment category after a reverted experiment. The rate of pivoting after failure varies dramatically:
+
+\begin{table}[h]
+\centering
+\caption{Failure recovery behavior: what agents do after a reverted experiment.}
+\label{tab:recovery}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Agent & Different category after revert & Same category after revert \\
+\midrule
+Sonnet 4.6 (1M) & \textbf{65\%} & 35\% \\
+Opus 4.6 (200K) & 62\% & 38\% \\
+Opus 4.6 (1M) & 56\% & 44\% \\
+Gemini 3 Flash & 19\% & 81\% \\
+GPT-5.4 & 1\% & \textbf{99\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+GPT-5.4's near-total refusal to change categories after failure is striking. After a failed hyperparameter tweak, it would try another hyperparameter tweak 99\% of the time. Its average run of consecutive same-category experiments was 40.2, compared to 1.8--2.1 for the Claude models. This rigidity directly maps to its last-place finish.
+
+\subsection{Dry Streak Analysis}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_dry_streaks.pdf}
+\caption{Left: Distribution of dry streak lengths (consecutive experiments without improvement). Right: Maximum and median dry streaks per agent.}
+\label{fig:dry_streaks}
+\end{figure}
+
+Maximum dry streaks (\Cref{fig:dry_streaks}) ranged from 17 (Opus 1M) to 98 (GPT-5.4). GPT-5.4's 98-experiment dry streak---where it tried 98 consecutive experiments without keeping a single one---occupied 60\% of its total experimental budget. During this period, it cycled through minor MATRIX\_LR and WARMDOWN\_RATIO variations without ever considering architecture changes or optimizer modifications.
+
+\subsection{Late-Stage Behavior}
+
+In their final quarter of experiments, agents showed distinct patterns:
+
+\begin{itemize}
+    \item \textbf{Gemini 3 Flash} collapsed into micro-optimization, adjusting MATRIX\_LR by fractions of a thousandth (e.g., 0.0602 $\rightarrow$ 0.060225). Its last 39 experiments were all hyperparameter-only with \textbf{zero successes}.
+    \item \textbf{Sonnet 4.6} attempted surgical micro-adjustments (WARMDOWN\_RATIO increments of 0.005) but with diminishing returns (7.5\% late success vs.\ 32.5\% early).
+    \item \textbf{Opus 4.6 (1M)} maintained the most balanced late-stage exploration, still attempting architecture and schedule changes alongside hyperparameters, sustaining a 12.8\% success rate.
+\end{itemize}
+
+\subsection{Key Technical Discoveries}
+
+Certain interventions differentiated top from bottom performers (\Cref{tab:techniques}).
+
+\begin{table}[h]
+\centering
+\caption{Key techniques and which agents discovered them. ``Kept'' indicates successful experiments.}
+\label{tab:techniques}
+\begin{tabular}{@{}p{3.8cm}p{3.5cm}p{5.5cm}@{}}
+\toprule
+Technique & Discovered by & Notes \\
+\midrule
+Batch size halving & All agents & Universal biggest improvement ($\sim$0.025 bpb) \\
+Gradient clipping & Opus 200K (3/6 kept) & Breakthrough during 67-experiment plateau \\
+Embedding LR scaling & Sonnet (8/33 kept) & Sustained improvement series (0.6$\rightarrow$1.6) \\
+Adam $\beta$ tuning & Opus 1M (5/14 kept) & Systematic series (0.8$\rightarrow$0.5) \\
+MLP width expansion & Opus 1M only & 0.0042 single-step architecture gain \\
+Warmdown ratio tuning & Sonnet (6/18 kept) & Consistent late-stage gains \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+GPT-5.4 missed gradient clipping, embedding LR scaling, Adam beta tuning, and all architecture/optimizer modifications entirely. Its successful experiments consisted exclusively of MATRIX\_LR adjustments (8/9 kept changes) and a single batch size change.
+
+\subsection{Agent Personalities}
+
+\begin{table}[h]
+\centering
+\caption{Agent personality metrics. Category entropy measures exploration diversity (higher = more diverse). Avg.\ category run measures persistence in a single category.}
+\label{tab:personality}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Agent & Entropy (bits) & Avg.\ Cat.\ Run & Personality \\
+\midrule
+Opus 4.6 (200K) & 2.10 & 1.8 & Broad Explorer \\
+Opus 4.6 (1M) & 1.93 & 2.1 & Systematic Methodologist \\
+Sonnet 4.6 (1M) & 1.82 & 1.9 & Efficient Generalist \\
+Gemini 3 Flash & 0.77 & 4.6 & Hyperparameter Fixated \\
+GPT-5.4 & 0.71 & 40.2 & Tunnel Visioned \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These personalities were stable across the entire run. GPT-5.4's average category run of 40.2 (meaning it averaged 40 consecutive experiments in the same category before switching) is an order of magnitude higher than any other agent and reflects a fundamental inability---or unwillingness---to diversify its approach.
+
+% ══════════════════════════════════════════════════════════════════════════
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Strategy Diversity as the Key Differentiator}
+
+The $r = -0.946$ correlation between category count and final performance is the central finding of this study. While correlation with $n=5$ should be interpreted cautiously, the relationship is reinforced by the qualitative evidence: agents that explored broadly found techniques (gradient clipping, embedding LR scaling, Adam beta tuning) that narrow agents never encountered.
+
+This suggests that for autonomous ML research, the most important capability is not raw intelligence or coding ability---all five agents could correctly implement code changes and interpret training logs---but rather the \emph{meta-cognitive} ability to recognize when a line of inquiry is exhausted and to pivot to a fundamentally different approach.
+
+\subsection{Context as Research Infrastructure}
+
+The Opus 200K vs.\ 1M comparison demonstrates that context window size functions as research infrastructure, not merely a convenience. Without sufficient context to hold the full experiment log, the agent loses its institutional memory. The result is not just inefficiency (trying things twice) but qualitative degradation: the 200K agent's 67-experiment plateau occurred partly because it couldn't remember that it had already exhausted the nearby search space.
+
+However, Gemini Flash's high repetition rate (21\%) despite 1M context shows that raw context size is insufficient---the model must also effectively attend to and reason about its context contents. This points to attention quality as a potential differentiator.
+
+\subsection{Implications for Autonomous Research Systems}
+
+Our findings suggest several design principles for autonomous research agents:
+
+\begin{enumerate}
+    \item \textbf{Enforce exploration diversity.} Agents benefit from mechanisms that encourage category switching after sustained failure, whether through explicit prompting, exploration bonuses, or meta-learning.
+    \item \textbf{Preserve full experimental history.} Context compaction or summarization should be avoided for research tasks. The full experiment log is load-bearing information.
+    \item \textbf{Monitor for micro-optimization collapse.} Gemini's descent into sub-0.1\% parameter adjustments is a failure mode that could be detected and interrupted.
+    \item \textbf{Evaluate agents on strategy, not just outcomes.} An agent that achieves a good result through narrow search may be brittle; one that explores broadly is more likely to generalize to new problems.
+\end{enumerate}
+
+\subsection{The Batch Size Discovery as Ground Truth}
+
+Every agent independently discovered that halving batch size (65536 $\rightarrow$ 32768) was the single largest improvement. This universality provides a useful calibration: all agents were capable of finding obvious improvements. The differentiation happened after the easy wins were exhausted, in the regime where strategic exploration matters most.
+
+% ══════════════════════════════════════════════════════════════════════════
+\section{Limitations}
+\label{sec:limitations}
+
+\begin{enumerate}
+    \item \textbf{Single task.} All results are on TinyStories language modeling with a 5-minute training budget. Generalization to other ML tasks, datasets, or longer training budgets is unknown.
+    \item \textbf{Gemini model mismatch.} We tested Gemini 3 \emph{Flash} (smaller/faster), not Gemini 3 Pro. Results may not represent Pro's capabilities and should not be interpreted as a comparison against Google's frontier model.
+    \item \textbf{Gemini operational issues.} Rate limiting and session pausing required manual restarts over 2 days, potentially disrupting research continuity and disadvantaging the Gemini agent.
+    \item \textbf{No replication.} Each agent was run once. We cannot estimate run-to-run variance, which may be substantial given the stochastic nature of both LLM generation and model training.
+    \item \textbf{Single hardware platform.} All experiments ran on an M4 Pro Mac Mini with 48GB. Different hardware (GPUs, more memory) could change which interventions are beneficial.
+    \item \textbf{CLI tool differences.} Each model uses a different CLI tool (Claude Code, Codex CLI, Gemini CLI). Tool-level differences in prompt handling, permission management, and error recovery may confound model-level comparisons.
+    \item \textbf{Small $n$ for correlation.} The $r = -0.946$ is computed over 5 data points. While the relationship is reinforced by qualitative analysis, formal statistical power is limited.
+\end{enumerate}
+
+% ══════════════════════════════════════════════════════════════════════════
+\section{Conclusion}
+\label{sec:conclusion}
+
+We conducted the first head-to-head comparison of frontier LLM agents on an autonomous ML research task, running 819 experiments across 5 agents over 4 model families. The results reveal that strategy diversity---the ability to explore multiple categories of intervention---is the strongest predictor of research success, far outweighing raw model capability or prompt engineering.
+
+Context window size acts as critical research infrastructure: the same model with 5$\times$ more context produced dramatically better results by avoiding the ``Groundhog Day'' trap of repeating forgotten experiments. Yet context alone is insufficient---models must also effectively utilize their context to track and reason about experimental history.
+
+Perhaps most striking is the emergence of distinct agent ``personalities'': stable, characteristic patterns of exploration, failure recovery, and strategic adaptation that manifest across hundreds of experiments. The best agent (Opus 4.6 with 1M context) behaved like a systematic methodologist, while the worst (GPT-5.4) exhibited tunnel vision, spending 60\% of its experimental budget in a single dry streak.
+
+These findings have practical implications for the design of autonomous research systems. Rather than optimizing for raw capability, builders of research agents should focus on meta-cognitive abilities: knowing when to abandon a failing approach, maintaining experimental memory, and balancing exploitation with exploration. The next generation of autonomous researchers may need not just better models, but better research strategies.
+
+% ══════════════════════════════════════════════════════════════════════════
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

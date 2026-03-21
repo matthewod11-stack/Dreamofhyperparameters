@@ -1,0 +1,61 @@
+AUTORESEARCH AGENT COMPARISON - QUICK REFERENCE (v2)
+=====================================================
+
+AGENTS:
+  1. Claude Opus 4.6      - DONE (163 experiments)
+  2. Codex (GPT-5.4)      - RUNNING
+  3. Gemini 3 Pro          - NEXT
+  4. Claude Sonnet 4.6     - AFTER GEMINI
+
+STEP 1: Clone repo for Sonnet (one time)
+-----------------------------------------
+cd ~
+git clone https://github.com/miolini/autoresearch-macos.git autoresearch-sonnet
+cd ~/autoresearch-sonnet && uv sync && uv run prepare.py
+
+STEP 2: Setup Sonnet (interactive mode)
+----------------------------------------
+cd ~/autoresearch-sonnet
+claude
+[paste claude-sonnet-setup-prompt.txt contents]
+[confirm files created, then exit]
+
+To force Sonnet model in Claude Code:
+  claude --dangerously-skip-permissions --model sonnet
+
+STEP 3: Run sequentially (same rules as before)
+-------------------------------------------------
+caffeinate -s (in separate terminal)
+
+Agent 3 - Gemini (after Codex finishes):
+  cd ~/autoresearch-gemini
+  gemini --yolo
+  > Read program.md and begin the experiment loop. Do not stop.
+
+Agent 4 - Sonnet (after Gemini finishes):
+  cd ~/autoresearch-sonnet
+  claude --dangerously-skip-permissions --model sonnet
+  > Read program.md and begin the experiment loop. Do not stop.
+
+Run each to 163 experiments for equal comparison.
+
+STEP 4: Collect results
+------------------------
+mkdir -p ~/research-results
+cp ~/autoresearch-claude/experiments.csv ~/research-results/opus-experiments.csv
+cp ~/autoresearch-codex/experiments.csv ~/research-results/codex-experiments.csv
+cp ~/autoresearch-gemini/experiments.csv ~/research-results/gemini-experiments.csv
+cp ~/autoresearch-sonnet/experiments.csv ~/research-results/sonnet-experiments.csv
+
+COMPARISON MATRIX:
+  Cross-provider:  Opus vs GPT-5.4 vs Gemini 3 Pro
+  Within-provider: Opus 4.6 vs Sonnet 4.6
+  Total:           4 agents x 163 experiments = 652 experiments
+
+TOTAL TIME: ~55 hours sequential (4 x ~14 hours each)
+
+NOTES:
+- Verify model with: claude /model, codex /status, gemini /about
+- Do NOT run two agents at the same time (MPS memory conflict)
+- If an agent stalls, check CSV for progress and restart if needed
+- The --model sonnet flag forces Sonnet; without it Claude Code defaults to Sonnet anyway, so double check it is not using Opus

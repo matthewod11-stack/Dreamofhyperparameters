@@ -1,0 +1,5 @@
+commit	val_bpb	memory_gb	status	description
+e5789c5	1.417151	0.0	keep	baseline (depth=4 aspect=64 dim=256)
+9be9c55	1.791033	0.0	discard	depth=8 (too large 50M params only 64 steps)
+5cc466b	0.000000	0.0	crash	depth=6 eval_batch=128 hung (MPS memory thrash)
+1032e3f	1.715610	0.0	discard	depth=6 eval_batch=32 (only 98 steps too slow)

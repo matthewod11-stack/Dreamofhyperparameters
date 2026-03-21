@@ -1,0 +1,20 @@
+Read RESEARCH-BRIEF.md in this folder. It contains the full context for a research project comparing LLM agents as autonomous ML researchers.
+
+Your job has two phases:
+
+PHASE 1: ANALYSIS
+- Find all experiments.csv files across the subfolders (autoresearch-claude, autoresearch-codex, autoresearch-gemini, autoresearch-sonnet, and autoresearch-opus-1m if it exists)
+- Load them into a unified dataset, tagged by agent
+- Run the analysis tasks described in the brief (Phases 1-4)
+- Generate publication-quality charts saved as PDF files in an analysis/ folder
+- Write a findings summary as analysis/FINDINGS.md
+
+PHASE 2: PAPER DRAFT
+- After completing analysis, draft the paper in LaTeX using the arxiv preprint style
+- Clone https://github.com/kourgeorge/arxiv-style for the template
+- Write the paper in paper/main.tex
+- Include all figures from the analysis phase
+- Follow the structure suggested in the brief but adapt as the data warrants
+- Compile to PDF and confirm it builds
+
+Start with Phase 1. Work through the analysis systematically. Save intermediate results so nothing is lost if the session compacts.

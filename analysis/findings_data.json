@@ -1,0 +1,98 @@
+{
+  "agents": [
+    "Sonnet 4.6 (1M)",
+    "Opus 4.6 (200K)",
+    "Opus 4.6 (1M)",
+    "Gemini 3 Flash",
+    "GPT-5.4"
+  ],
+  "summary": [
+    {
+      "Agent": "Sonnet 4.6 (1M)",
+      "Total Experiments": 163,
+      "Valid Experiments": 162,
+      "Kept": 34,
+      "Reverted": 128,
+      "Success Rate": "21.0%",
+      "Best val_bpb": "0.5794",
+      "Categories Used": 5,
+      "Category List": "4, architecture, hyperparameter, optimizer, schedule"
+    },
+    {
+      "Agent": "Opus 4.6 (200K)",
+      "Total Experiments": 163,
+      "Valid Experiments": 161,
+      "Kept": 21,
+      "Reverted": 140,
+      "Success Rate": "13.0%",
+      "Best val_bpb": "0.5802",
+      "Categories Used": 5,
+      "Category List": "architecture, hyperparameter, optimizer, other, schedule"
+    },
+    {
+      "Agent": "Opus 4.6 (1M)",
+      "Total Experiments": 163,
+      "Valid Experiments": 159,
+      "Kept": 31,
+      "Reverted": 128,
+      "Success Rate": "19.5%",
+      "Best val_bpb": "0.5757",
+      "Categories Used": 5,
+      "Category List": "architecture, hyperparameter, optimizer, other, schedule"
+    },
+    {
+      "Agent": "Gemini 3 Flash",
+      "Total Experiments": 167,
+      "Valid Experiments": 159,
+      "Kept": 13,
+      "Reverted": 146,
+      "Success Rate": "8.2%",
+      "Best val_bpb": "0.5848",
+      "Categories Used": 3,
+      "Category List": "architecture, hyperparameter, schedule"
+    },
+    {
+      "Agent": "GPT-5.4",
+      "Total Experiments": 163,
+      "Valid Experiments": 162,
+      "Kept": 10,
+      "Reverted": 152,
+      "Success Rate": "6.2%",
+      "Best val_bpb": "0.5923",
+      "Categories Used": 2,
+      "Category List": "hyperparameter, schedule"
+    }
+  ],
+  "dry_streaks": {
+    "Sonnet 4.6 (1M)": {
+      "max": 24,
+      "median": 2.0,
+      "mean": 4.413793103448276,
+      "count": 29
+    },
+    "Opus 4.6 (200K)": {
+      "max": 67,
+      "median": 2.0,
+      "mean": 8.235294117647058,
+      "count": 17
+    },
+    "Opus 4.6 (1M)": {
+      "max": 17,
+      "median": 6.0,
+      "mean": 6.095238095238095,
+      "count": 21
+    },
+    "Gemini 3 Flash": {
+      "max": 73,
+      "median": 2.0,
+      "mean": 16.22222222222222,
+      "count": 9
+    },
+    "GPT-5.4": {
+      "max": 58,
+      "median": 11.0,
+      "mean": 21.714285714285715,
+      "count": 7
+    }
+  }
+}

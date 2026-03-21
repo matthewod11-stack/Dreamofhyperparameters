@@ -1,0 +1,164 @@
+timestamp,experiment_number,hypothesis,change_description,change_category,depth,dim,num_heads,learning_rate,batch_size,aspect_ratio,warmup_steps,val_bpb,steps_completed,kept_or_reverted,experiments_since_last_improvement,notes
+2026-03-13T21:41:28Z,1,baseline,none,baseline,4,256,2,0.04,65536,64,0,0.6315,205,kept,0,TinyStories baseline; matrix_lr=0.04 embedding_lr=0.6 unembedding_lr=0.004 scalar_lr=0.5 warmdown_ratio=0.5
+2026-03-15T00:01:00Z,2,MATRIX_LR 1.5x should converge faster,MATRIX_LR 0.04->0.06,hyperparameter,4,256,2,0.06,65536,64,0,0.6275,204,kept,0,improved over baseline 0.6315
+2026-03-15T00:10:00Z,3,MATRIX_LR 2x should converge faster still,MATRIX_LR 0.06->0.08,hyperparameter,4,256,2,0.08,65536,64,0,0.6255,203,kept,0,improved over exp2 0.6275
+2026-03-15T00:20:00Z,4,MATRIX_LR 3x might converge even faster,MATRIX_LR 0.08->0.12,hyperparameter,4,256,2,0.12,65536,64,0,0.6350,205,reverted,1,worse than best 0.6255; LR too high
+2026-03-15T00:30:00Z,5,MATRIX_LR 0.5x to check lower bound,MATRIX_LR 0.08->0.02,hyperparameter,4,256,2,0.02,65536,64,0,0.6528,203,reverted,2,worse; LR too low; LR sweep complete best=0.08
+2026-03-15T00:40:00Z,6,Halving batch size doubles optimizer steps in same time,TOTAL_BATCH_SIZE 65536->32768,hyperparameter,4,256,2,0.08,32768,64,0,0.5980,385,kept,0,huge improvement; 385 steps vs 204
+2026-03-15T00:50:00Z,7,Batch 16K would double steps again,TOTAL_BATCH_SIZE 32768->16384,hyperparameter,4,256,2,0.08,16384,64,0,-1,0,reverted,1,crashed: assertion error TOTAL_BATCH_SIZE < tokens_per_fwdbwd=32768
+2026-03-15T01:00:00Z,8,Wider dim=320 has more capacity per step,ASPECT_RATIO 64->80 (dim 256->320),architecture,4,320,3,0.08,32768,80,0,0.6085,264,reverted,2,worse; wider model slower per step 264 vs 385
+2026-03-15T01:10:00Z,9,5% warmup prevents early Muon over-stepping,WARMUP_RATIO 0.0->0.05,schedule,4,256,2,0.08,32768,64,0,0.6032,385,reverted,3,worse; warmup wastes steps at 5min budget
+2026-03-15T01:20:00Z,10,Shorter warmdown leaves more steps at peak LR,WARMDOWN_RATIO 0.5->0.3,schedule,4,256,2,0.08,32768,64,0,0.6021,386,reverted,4,worse; full 50% warmdown better
+2026-03-15T01:30:00Z,11,Higher EMBEDDING_LR helps embeddings converge faster,EMBEDDING_LR 0.6->1.2,hyperparameter,4,256,2,0.08,32768,64,0,0.5968,392,kept,0,improved over best 0.5980
+2026-03-15T01:40:00Z,12,EMBEDDING_LR 2x might improve further,EMBEDDING_LR 1.2->2.4,hyperparameter,4,256,2,0.08,32768,64,0,0.5990,391,reverted,1,worse than 1.2; LR too high
+2026-03-15T01:50:00Z,13,Lower WEIGHT_DECAY may reduce over-regularization,WEIGHT_DECAY 0.2->0.1,hyperparameter,4,256,2,0.08,32768,64,0,0.5959,391,kept,0,improved over 0.5968
+2026-03-15T02:00:00Z,14,WD=0.05 further reduce regularization,WEIGHT_DECAY 0.1->0.05,hyperparameter,4,256,2,0.08,32768,64,0,0.5984,392,reverted,1,worse; WD=0.1 is sweet spot
+2026-03-15T02:10:00Z,15,Depth=5 adds capacity but is it too slow?,DEPTH 4->5 (24.6M params),architecture,5,256,2,0.08,32768,64,0,0.6247,222,reverted,2,worse; too slow at 5min budget
+2026-03-15T02:20:00Z,16,MATRIX_LR=0.10 may be sweet spot between 0.08 and 0.12,MATRIX_LR 0.08->0.10,hyperparameter,4,256,2,0.10,32768,64,0,0.6016,390,reverted,3,worse; 0.08 is still the LR sweet spot
+2026-03-15T02:30:00Z,17,Higher beta1=0.9 adds more momentum for Adam,ADAM_BETAS (0.8,0.95)->(0.9,0.95),hyperparameter,4,256,2,0.08,32768,64,0,0.5985,394,reverted,4,worse; 0.8 beta1 better
+2026-03-15T02:40:00Z,18,HEAD_DIM=64 gives 4 heads more attention expressivity,HEAD_DIM 128->64 (n_heads 2->4),architecture,4,256,4,0.08,32768,64,0,0.6234,317,reverted,5,worse; more heads slower; 2 heads sufficient at dim=256
+2026-03-15T02:50:00Z,19,FINAL_LR_FRAC=0.1 avoids zero LR at end,FINAL_LR_FRAC 0.0->0.1,schedule,4,256,2,0.08,32768,64,0,0.5946,391,kept,0,improved over 0.5959
+2026-03-15T03:00:00Z,20,FINAL_LR_FRAC=0.2 larger residual LR,FINAL_LR_FRAC 0.1->0.2,schedule,4,256,2,0.08,32768,64,0,0.5966,392,reverted,1,worse; 0.1 is sweet spot
+2026-03-15T03:10:00Z,21,UNEMBEDDING_LR=0.008 speeds up output head,UNEMBEDDING_LR 0.004->0.008,hyperparameter,4,256,2,0.08,32768,64,0,0.5945,391,kept,0,marginal improvement over 0.5946
+2026-03-15T03:20:00Z,22,UNEMBEDDING_LR=0.016 continue sweep,UNEMBEDDING_LR 0.008->0.016,hyperparameter,4,256,2,0.08,32768,64,0,0.6065,391,reverted,2,much worse; 0.008 is sweet spot
+2026-03-15T03:30:00Z,23,EMBEDDING_LR=1.6 between 1.2 and 2.4,EMBEDDING_LR 1.2->1.6,hyperparameter,4,256,2,0.08,32768,64,0,0.5917,399,kept,0,significant improvement over 0.5945
+2026-03-15T03:40:00Z,24,EMBEDDING_LR=2.0 continues upward sweep,EMBEDDING_LR 1.6->2.0,hyperparameter,4,256,2,0.08,32768,64,0,0.5939,399,reverted,1,worse; 1.6 is sweet spot
+2026-03-15T03:50:00Z,25,WARMDOWN_RATIO=0.7 more annealing time,WARMDOWN_RATIO 0.5->0.7,schedule,4,256,2,0.08,32768,64,0,0.5911,399,kept,0,improved over 0.5917
+2026-03-15T04:00:00Z,26,WARMDOWN_RATIO=0.85 even more annealing,WARMDOWN_RATIO 0.7->0.85,schedule,4,256,2,0.08,32768,64,0,0.5919,399,reverted,1,worse; 0.7 sweet spot
+2026-03-15T04:10:00Z,27,SCALAR_LR=1.0 speeds up per-layer scalar,SCALAR_LR 0.5->1.0,hyperparameter,4,256,2,0.08,32768,64,0,0.5969,399,reverted,2,worse; 0.5 is correct
+2026-03-15T04:20:00Z,28,ADAM_BETAS beta2=0.99 slower second moment,ADAM_BETAS (0.8,0.95)->(0.8,0.99),hyperparameter,4,256,2,0.08,32768,64,0,0.5912,399,reverted,3,marginally worse; 0.95 better
+2026-03-15T04:30:00Z,29,WINDOW_PATTERN=SL alternates short/long attention,WINDOW_PATTERN L->SL,architecture,4,256,2,0.08,32768,64,0,0.5917,399,reverted,4,no improvement; full attention better
+2026-03-15T04:40:00Z,30,Muon ns_steps=3 faster orthogonalization,ns_steps 5->3 in setup_optimizer,optimizer,4,256,2,0.08,32768,64,0,0.6007,399,reverted,5,worse; quality of orthogonalization matters
+2026-03-15T04:50:00Z,31,MATRIX_LR=0.09 re-tune with new config,MATRIX_LR 0.08->0.09,hyperparameter,4,256,2,0.09,32768,64,0,0.5928,399,reverted,6,worse; 0.08 still optimal
+2026-03-15T05:00:00Z,32,MLP 3x saves compute allows more steps,MLP expansion 4x->3x,architecture,4,256,2,0.08,32768,64,0,0.5969,399,reverted,7,worse; 4x mlp provides important capacity
+2026-03-15T05:10:00Z,33,Softcap=30 allows larger logit values,softcap 15->30,architecture,4,256,2,0.08,32768,64,0,0.5949,399,reverted,8,worse; 15 is better constraint
+2026-03-15T05:20:00Z,34,EMBEDDING_LR=1.4 fine-tunes between 1.2 and 1.6,EMBEDDING_LR 1.6->1.4,hyperparameter,4,256,2,0.08,32768,64,0,0.5902,399,kept,0,improved over 0.5911
+2026-03-15T05:30:00Z,35,EMBEDDING_LR=1.3 continues fine-tuning,EMBEDDING_LR 1.4->1.3,hyperparameter,4,256,2,0.08,32768,64,0,0.5904,399,reverted,1,worse; 1.4 is sweet spot
+2026-03-15T05:40:00Z,36,EMBEDDING_LR=1.5 upper fine-tune,EMBEDDING_LR 1.4->1.5,hyperparameter,4,256,2,0.08,32768,64,0,0.5908,399,reverted,2,worse; 1.4 confirmed sweet spot
+2026-03-15T05:50:00Z,37,MATRIX_LR=0.07 fine-tune lower bound,MATRIX_LR 0.08->0.07,hyperparameter,4,256,2,0.07,32768,64,0,0.5921,399,reverted,3,worse; 0.08 is optimal
+2026-03-15T06:00:00Z,38,Muon beta2=0.98 improves NorMuon variance reduction,Muon beta2 0.95->0.98 in setup_optimizer,optimizer,4,256,2,0.08,32768,64,0,0.5896,399,kept,0,improved over 0.5902
+2026-03-15T06:10:00Z,39,Muon beta2=0.99 even slower second-moment,Muon beta2 0.98->0.99,optimizer,4,256,2,0.08,32768,64,0,0.5900,399,reverted,1,worse; 0.98 is sweet spot
+2026-03-15T06:20:00Z,40,WEIGHT_DECAY=0.15 between 0.1 and 0.2,WEIGHT_DECAY 0.1->0.15,hyperparameter,4,256,2,0.08,32768,64,0,0.5896,399,kept,0,marginal improvement over 0.5896 (0.589562 vs 0.589636)
+2026-03-15T06:30:00Z,41,WEIGHT_DECAY=0.12 fine-tune between 0.1 and 0.15,WEIGHT_DECAY 0.15->0.12,hyperparameter,4,256,2,0.08,32768,64,0,0.5908,399,reverted,1,worse; 0.15 is sweet spot
+2026-03-15T06:40:00Z,42,FINAL_LR_FRAC=0.05 lower terminal LR,FINAL_LR_FRAC 0.1->0.05,schedule,4,256,2,0.08,32768,64,0,0.5886,400,kept,0,new best! improved over 0.5896
+2026-03-15T06:50:00Z,43,FINAL_LR_FRAC=0.02 even lower terminal LR,FINAL_LR_FRAC 0.05->0.02,schedule,4,256,2,0.08,32768,64,0,0.5891,399,reverted,1,worse; 0.05 is sweet spot
+2026-03-15T07:00:00Z,44,WARMDOWN_RATIO=0.65 fine-tune lower bound,WARMDOWN_RATIO 0.7->0.65,schedule,4,256,2,0.08,32768,64,0,0.5888,400,reverted,2,slightly worse; 0.7 optimal
+2026-03-16T00:00:00Z,45,WARMDOWN_RATIO=0.75 slightly more warmdown,WARMDOWN_RATIO 0.7->0.75,schedule,4,256,2,0.08,32768,64,0,0.5886,400,kept,0,marginal improvement over 0.5886 (0.588582 vs 0.588602)
+2026-03-16T00:10:00Z,46,WARMDOWN_RATIO=0.8 even more warmdown,WARMDOWN_RATIO 0.75->0.8,schedule,4,256,2,0.08,32768,64,0,0.5886,401,kept,0,marginal improvement; 0.588547 vs 0.588582
+2026-03-16T00:20:00Z,47,WARMDOWN_RATIO=0.85 continues trend test,WARMDOWN_RATIO 0.8->0.85,schedule,4,256,2,0.08,32768,64,0,0.5888,400,reverted,1,worse; 0.8 is optimal
+2026-03-16T00:30:00Z,48,GELU activation smoother gradient flow,MLP activation relu2->gelu,architecture,4,256,2,0.08,32768,64,0,0.5994,400,reverted,2,worse; ReLU² is better
+2026-03-16T00:40:00Z,49,WARMUP_RATIO=0.02 small initial warmup,WARMUP_RATIO 0.0->0.02,schedule,4,256,2,0.08,32768,64,0,0.5925,400,reverted,3,worse; no warmup is better
+2026-03-16T00:50:00Z,50,Rotary base=1000 finer local position resolution,rotary base 10000->1000,architecture,4,256,2,0.08,32768,64,0,0.5874,400,kept,0,new best! improved over 0.5886
+2026-03-16T01:00:00Z,51,Rotary base=500 even finer local resolution,rotary base 1000->500,architecture,4,256,2,0.08,32768,64,0,0.5885,400,reverted,1,worse; 1000 is sweet spot
+2026-03-16T01:10:00Z,52,Rotary base=2000 upper bound test,rotary base 1000->2000,architecture,4,256,2,0.08,32768,64,0,0.5879,400,reverted,2,slightly worse; 1000 confirmed optimal
+2026-03-16T01:20:00Z,53,EMBEDDING_LR=1.35 fine-tune lower,EMBEDDING_LR 1.4->1.35,hyperparameter,4,256,2,0.08,32768,64,0,0.5879,400,reverted,3,slightly worse; 1.4 confirmed
+2026-03-16T01:30:00Z,54,EMBEDDING_LR=1.45 fine-tune upper,EMBEDDING_LR 1.4->1.45,hyperparameter,4,256,2,0.08,32768,64,0,0.5875,400,reverted,4,very slightly worse; 1.4 confirmed optimal
+2026-03-16T01:40:00Z,55,GQA n_kv_head=1 saves KV compute,n_kv_head num_heads->1,architecture,4,256,2,0.08,32768,64,0,0.5922,400,reverted,5,worse; full KV heads better
+2026-03-16T01:50:00Z,56,Softcap=10 tighter logit constraint,softcap 15->10,architecture,4,256,2,0.08,32768,64,0,0.5892,400,reverted,6,worse; 15 is optimal
+2026-03-16T02:00:00Z,57,ve_gate_channels=16 less gate capacity faster,ve_gate_channels 32->16,architecture,4,256,2,0.08,32768,64,0,0.5883,400,reverted,7,worse; 32 channels optimal
+2026-03-16T02:10:00Z,58,UNEMBEDDING_LR=0.006 between 0.004 and 0.008,UNEMBEDDING_LR 0.008->0.006,hyperparameter,4,256,2,0.08,32768,64,0,0.5908,400,reverted,8,worse; 0.008 is optimal
+2026-03-16T02:20:00Z,59,Muon momentum start 0.90 reduce early noise,momentum start 0.85->0.90,optimizer,4,256,2,0.08,32768,64,0,0.5903,400,reverted,9,worse; 0.85 start better
+2026-03-16T02:30:00Z,60,Rotary base=1500 fine-tune between 1000 and 2000,rotary base 1000->1500,architecture,4,256,2,0.08,32768,64,0,0.5889,400,reverted,10,worse; 1000 confirmed optimal
+2026-03-16T02:40:00Z,61,Constant WD vs linear decay,get_weight_decay constant instead of linear,optimizer,4,256,2,0.08,32768,64,0,0.5891,400,reverted,11,worse; linear decay to 0 is better
+2026-03-16T02:50:00Z,62,Muon ns_steps=7 more thorough orthogonalization,ns_steps 5->7,optimizer,4,256,2,0.08,32768,64,0,0.5874,400,reverted,12,exactly tied with best; no improvement; ns_steps=5 retained
+2026-03-16T03:00:00Z,63,MATRIX_LR=0.085 fine-tune between 0.08 and 0.09,MATRIX_LR 0.08->0.085,hyperparameter,4,256,2,0.085,32768,64,0,0.5889,400,reverted,13,worse; 0.08 confirmed optimal
+2026-03-16T03:10:00Z,64,SCALAR_LR=0.25 lower per-layer scalar LR,SCALAR_LR 0.5->0.25,hyperparameter,4,256,2,0.08,32768,64,0,0.5850,399,kept,0,significant improvement over 0.5874!
+2026-03-16T03:20:00Z,65,SCALAR_LR=0.1 even lower,SCALAR_LR 0.25->0.1,hyperparameter,4,256,2,0.08,32768,64,0,0.5861,400,reverted,1,worse; 0.25 is sweet spot
+2026-03-16T03:30:00Z,66,SCALAR_LR=0.15 fine-tune,SCALAR_LR 0.25->0.15,hyperparameter,4,256,2,0.08,32768,64,0,0.5860,400,reverted,2,worse; 0.25 confirmed optimal
+2026-03-16T03:40:00Z,67,EMBEDDING_LR=1.3 re-tune with updated config,EMBEDDING_LR 1.4->1.3,hyperparameter,4,256,2,0.08,32768,64,0,0.5847,400,kept,0,new best! improved over 0.5850
+2026-03-16T03:50:00Z,68,EMBEDDING_LR=1.2 continue downward sweep,EMBEDDING_LR 1.3->1.2,hyperparameter,4,256,2,0.08,32768,64,0,0.5853,400,reverted,1,slightly worse; 1.3 is sweet spot
+2026-03-16T04:00:00Z,69,EMBEDDING_LR=1.25 fine-tune between 1.2 and 1.3,EMBEDDING_LR 1.3->1.25,hyperparameter,4,256,2,0.08,32768,64,0,0.5861,400,reverted,2,worse; 1.3 confirmed
+2026-03-16T04:10:00Z,70,WEIGHT_DECAY=0.10 re-tune with new config,WEIGHT_DECAY 0.15->0.10,hyperparameter,4,256,2,0.08,32768,64,0,0.5851,400,reverted,3,worse; 0.15 still optimal
+2026-03-16T04:20:00Z,71,FINAL_LR_FRAC=0.04 fine-tune between 0.02 and 0.05,FINAL_LR_FRAC 0.05->0.04,schedule,4,256,2,0.08,32768,64,0,0.5846,400,kept,0,marginal improvement 0.584613 vs 0.584659
+2026-03-16T04:30:00Z,72,FINAL_LR_FRAC=0.03 lower fine-tune,FINAL_LR_FRAC 0.04->0.03,schedule,4,256,2,0.08,32768,64,0,0.5847,400,reverted,1,slightly worse; 0.04 is sweet spot
+2026-03-16T04:40:00Z,73,WARMDOWN_RATIO=0.78 fine-tune between 0.75 and 0.8,WARMDOWN_RATIO 0.8->0.78,schedule,4,256,2,0.08,32768,64,0,0.5846,400,kept,0,marginal improvement 0.584598 vs 0.584613
+2026-03-16T04:50:00Z,74,WARMDOWN_RATIO=0.76 fine-tune lower,WARMDOWN_RATIO 0.78->0.76,schedule,4,256,2,0.08,32768,64,0,0.5848,400,reverted,1,slightly worse; 0.78 is sweet spot
+2026-03-16T05:00:00Z,75,SCALAR_LR=0.3 between 0.25 and 0.5,SCALAR_LR 0.25->0.3,hyperparameter,4,256,2,0.08,32768,64,0,0.5854,400,reverted,2,worse; 0.25 confirmed optimal
+2026-03-16T05:10:00Z,76,x0_lambdas betas use main ADAM_BETAS for consistency,x0_lambdas betas (0.96,0.95)->(0.8,0.95),optimizer,4,256,2,0.08,32768,64,0,0.5846,400,kept,0,marginal improvement 0.584572 vs 0.584598
+2026-03-16T05:20:00Z,77,Muon beta2=0.97 between 0.95 and 0.98,Muon beta2 0.98->0.97,optimizer,4,256,2,0.08,32768,64,0,0.5838,400,kept,0,improved over 0.5846
+2026-03-16T05:30:00Z,78,Muon beta2=0.96 fine-tune lower bound,Muon beta2 0.97->0.96,optimizer,4,256,2,0.08,32768,64,0,0.5840,400,reverted,1,slightly worse; 0.97 confirmed optimal
+2026-03-16T05:40:00Z,79,Re-tune EMBEDDING_LR=1.35 with new Muon config,EMBEDDING_LR 1.3->1.35,hyperparameter,4,256,2,0.08,32768,64,0,0.5846,400,reverted,2,worse; 1.3 confirmed
+2026-03-16T05:50:00Z,80,EMBEDDING_LR=1.25 re-tune with new config,EMBEDDING_LR 1.3->1.25,hyperparameter,4,256,2,0.08,32768,64,0,0.5847,400,reverted,3,worse; 1.3 confirmed optimal
+2026-03-16T06:00:00Z,81,x0_lambdas init=0.0 disable skip at start,x0_lambdas init 0.1->0.0,architecture,4,256,2,0.08,32768,64,0,0.5862,400,reverted,4,worse; 0.1 init is better
+2026-03-16T06:10:00Z,82,MATRIX_LR=0.075 fine-tune lower,MATRIX_LR 0.08->0.075,hyperparameter,4,256,2,0.075,32768,64,0,0.5847,400,reverted,5,worse; 0.08 confirmed
+2026-03-16T06:20:00Z,83,WEIGHT_DECAY=0.17 between 0.15 and 0.20,WEIGHT_DECAY 0.15->0.17,hyperparameter,4,256,2,0.08,32768,64,0,0.5844,400,reverted,6,worse; 0.15 confirmed
+2026-03-16T06:30:00Z,84,WARMDOWN_RATIO=0.79 between 0.78 and 0.80,WARMDOWN_RATIO 0.78->0.79,schedule,4,256,2,0.08,32768,64,0,0.5838,401,kept,0,marginal improvement 0.583787 vs 0.583805
+2026-03-16T06:40:00Z,85,FINAL_LR_FRAC=0.035 fine-tune,FINAL_LR_FRAC 0.04->0.035,schedule,4,256,2,0.08,32768,64,0,0.5838,400,reverted,1,marginally worse; 0.04 is sweet spot
+2026-03-16T06:50:00Z,86,ADAM_BETAS beta1=0.7 more responsive,ADAM_BETAS (0.8,0.95)->(0.7,0.95),hyperparameter,4,256,2,0.08,32768,64,0,0.5845,400,reverted,2,worse; 0.8 confirmed
+2026-03-16T07:00:00Z,87,Muon momentum ramp extended to 400 steps,momentum ramp step/300->step/400,optimizer,4,256,2,0.08,32768,64,0,0.5835,401,kept,0,improved over 0.5838
+2026-03-16T07:10:00Z,88,Muon momentum end=0.97 higher end value,momentum end 0.95->0.97,optimizer,4,256,2,0.08,32768,64,0,0.5848,401,reverted,1,worse; 0.95 end is optimal
+2026-03-16T07:20:00Z,89,lm_head init std=0.002 better output head scale,lm_head init std 0.001->0.002,architecture,4,256,2,0.08,32768,64,0,0.5831,401,kept,0,improved over 0.5835
+2026-03-16T07:30:00Z,90,lm_head init std=0.005 continue sweep,lm_head init std 0.002->0.005,architecture,4,256,2,0.08,32768,64,0,0.5842,401,reverted,1,worse; 0.002 is sweet spot
+2026-03-16T07:40:00Z,91,lm_head init std=0.003 fine-tune,lm_head init std 0.002->0.003,architecture,4,256,2,0.08,32768,64,0,0.5841,401,reverted,2,worse; 0.002 confirmed
+2026-03-16T07:50:00Z,92,Embedding init std=0.5 half scale,wte init std 1.0->0.5,architecture,4,256,2,0.08,32768,64,0,0.5839,401,reverted,3,worse; 1.0 init is better
+2026-03-16T08:00:00Z,93,resid_lambdas init=0.9 lower initial residual,resid_lambdas init 1.0->0.9,architecture,4,256,2,0.08,32768,64,0,0.5849,401,reverted,4,worse; 1.0 init confirmed
+2026-03-16T08:10:00Z,94,UNEMBEDDING_LR=0.010 1.25x current,UNEMBEDDING_LR 0.008->0.010,hyperparameter,4,256,2,0.08,32768,64,0,0.5837,401,reverted,5,slightly worse; 0.008 confirmed
+2026-03-16T08:20:00Z,95,WARMDOWN_RATIO=0.77 fine-tune lower,WARMDOWN_RATIO 0.79->0.77,schedule,4,256,2,0.08,32768,64,0,0.5833,401,reverted,6,worse; 0.79 confirmed
+2026-03-16T08:30:00Z,96,WEIGHT_DECAY=0.16 fine-tune between 0.15 and 0.17,WEIGHT_DECAY 0.15->0.16,hyperparameter,4,256,2,0.08,32768,64,0,0.5832,400,reverted,7,marginally worse; 0.15 is sweet spot
+2026-03-16T08:40:00Z,97,DEVICE_BATCH_SIZE=8 uses 2 grad accum steps,DEVICE_BATCH_SIZE 16->8 (grad_accum 1->2),hyperparameter,4,256,2,0.08,32768,64,0,0.5828,404,kept,0,improved over 0.5831
+2026-03-16T08:50:00Z,98,DEVICE_BATCH_SIZE=4 uses 4 grad accum steps,DEVICE_BATCH_SIZE 8->4 (grad_accum 2->4),hyperparameter,4,256,2,0.08,32768,64,0,0.5821,409,kept,0,improved over 0.5828
+2026-03-16T09:00:00Z,99,DEVICE_BATCH_SIZE=2 continues noise trend,DEVICE_BATCH_SIZE 4->2 (grad_accum 4->16),hyperparameter,4,256,2,0.08,32768,64,0,0.5823,407,reverted,1,slightly worse; DEVICE_BATCH=4 is sweet spot
+2026-03-16T09:10:00Z,100,Re-tune EMBEDDING_LR=1.2 with DEVICE_BATCH=4 config,EMBEDDING_LR 1.3->1.2,hyperparameter,4,256,2,0.08,32768,64,0,0.5817,409,kept,0,improved over 0.5821
+2026-03-16T09:20:00Z,101,EMBEDDING_LR=1.1 continues downward sweep,EMBEDDING_LR 1.2->1.1,hyperparameter,4,256,2,0.08,32768,64,0,0.5826,409,reverted,1,worse; 1.2 is sweet spot now
+2026-03-16T09:30:00Z,102,MATRIX_LR=0.07 re-tune with new config,MATRIX_LR 0.08->0.07,hyperparameter,4,256,2,0.07,32768,64,0,0.5832,409,reverted,2,worse; 0.08 confirmed
+2026-03-16T09:40:00Z,103,TOTAL_BATCH=16K gives more optimizer steps,TOTAL_BATCH 32768->16384,hyperparameter,4,256,2,0.08,16384,64,0,0.5841,401,reverted,3,worse; 32K total batch optimal
+2026-03-16T09:50:00Z,104,TOTAL_BATCH=24576 3 grad_accum hits new sweet spot,TOTAL_BATCH 32768->24576,hyperparameter,4,256,2,0.08,24576,64,0,0.5813,535,kept,0,significant improvement; 535 steps vs 409!
+2026-03-16T10:00:00Z,105,TOTAL_BATCH=16384 more steps but noisier,TOTAL_BATCH 24576->16384,hyperparameter,4,256,2,0.08,16384,64,0,0.5860,544,reverted,1,worse; 24576 is optimal
+2026-03-16T10:10:00Z,106,Re-tune EMBEDDING_LR=1.1 with 535-step config,EMBEDDING_LR 1.2->1.1,hyperparameter,4,256,2,0.08,24576,64,0,0.5823,524,reverted,2,worse; 1.2 confirmed
+2026-03-16T10:20:00Z,107,WARMDOWN_RATIO=0.75 re-tune with 535 steps,WARMDOWN_RATIO 0.79->0.75,schedule,4,256,2,0.08,24576,64,0,0.5824,524,reverted,3,worse; 0.79 confirmed
+2026-03-16T10:30:00Z,108,Muon ramp extended to 535 steps matches new steps,momentum ramp step/400->step/535,optimizer,4,256,2,0.08,24576,64,0,0.5800,525,kept,0,improved over 0.5813
+2026-03-16T10:40:00Z,109,WARMDOWN_RATIO=0.82 re-tune with more steps,WARMDOWN_RATIO 0.79->0.82,schedule,4,256,2,0.08,24576,64,0,0.5804,525,reverted,1,worse; 0.79 confirmed
+2026-03-16T10:50:00Z,110,MATRIX_LR=0.075 re-tune with 525-step config,MATRIX_LR 0.08->0.075,hyperparameter,4,256,2,0.075,24576,64,0,0.5816,525,reverted,2,worse; 0.08 confirmed
+2026-03-16T11:00:00Z,111,FINAL_LR_FRAC=0.05 re-tune,FINAL_LR_FRAC 0.04->0.05,schedule,4,256,2,0.08,24576,64,0,0.5802,525,reverted,3,slightly worse; 0.04 confirmed
+2026-03-16T11:10:00Z,112,Muon beta2=0.975 fine-tune,Muon beta2 0.97->0.975,optimizer,4,256,2,0.08,24576,64,0,0.5854,494,reverted,4,worse; 0.97 confirmed
+2026-03-16T11:20:00Z,113,SCALAR_LR=0.2 re-tune between 0.15 and 0.25,SCALAR_LR 0.25->0.2,hyperparameter,4,256,2,0.08,24576,64,0,0.5879,525,reverted,5,worse; 0.25 confirmed
+2026-03-16T11:30:00Z,114,WARMDOWN_RATIO=0.78 re-tune with 525-step config,WARMDOWN_RATIO 0.79->0.78,schedule,4,256,2,0.08,24576,64,0,0.5870,480,reverted,6,worse; 0.79 confirmed
+2026-03-16T11:40:00Z,115,MATRIX_LR=0.085 fine-tune with new config,MATRIX_LR 0.08->0.085,hyperparameter,4,256,2,0.085,24576,64,0,0.5882,480,reverted,7,worse; 0.08 confirmed
+2026-03-16T11:50:00Z,116,EMBEDDING_LR=1.15 fine-tune,EMBEDDING_LR 1.2->1.15,hyperparameter,4,256,2,0.08,24576,64,0,0.5869,485,reverted,8,worse; 1.2 confirmed
+2026-03-16T12:00:00Z,117,Adam beta2=0.98 for embeddings,ADAM_BETAS (0.8,0.95)->(0.8,0.98),hyperparameter,4,256,2,0.08,24576,64,0,0.5863,481,reverted,9,worse; (0.8,0.95) confirmed
+2026-03-16T12:10:00Z,118,WEIGHT_DECAY=0.13 between 0.10 and 0.15,WEIGHT_DECAY 0.15->0.13,hyperparameter,4,256,2,0.08,24576,64,0,0.5862,494,reverted,10,worse; 0.15 confirmed
+2026-03-16T12:20:00Z,119,FINAL_LR_FRAC=0.06 between 0.04 and 0.10,FINAL_LR_FRAC 0.04->0.06,schedule,4,256,2,0.08,24576,64,0,0.5850,495,reverted,11,worse; 0.04 confirmed
+2026-03-16T12:30:00Z,120,Muon ramp=480 matches observed step count,momentum ramp step/535->step/480,optimizer,4,256,2,0.08,24576,64,0,0.5875,494,reverted,12,worse; 535 ramp confirmed
+2026-03-16T12:40:00Z,121,DEVICE_BATCH=6 gives 2 larger micro-batches,DEVICE_BATCH_SIZE 4->6 (grad_accum 3->2),hyperparameter,4,256,2,0.08,24576,64,0,0.5823,519,reverted,13,worse; DEVICE_BATCH=4 confirmed
+2026-03-16T12:50:00Z,122,DEVICE_BATCH=3 gives 4 tiny micro-batches,DEVICE_BATCH_SIZE 4->3 (grad_accum 3->4),hyperparameter,4,256,2,0.08,24576,64,0,0.5820,520,reverted,14,worse; DEVICE_BATCH=4 confirmed
+2026-03-16T13:00:00Z,123,Smaller weight init scale 1.0 vs 3**0.5,init s: 3**0.5/sqrt(n_embd)->1.0/sqrt(n_embd),architecture,4,256,2,0.08,24576,64,0,0.5847,488,reverted,15,worse; 3**0.5 scale confirmed
+2026-03-16T13:10:00Z,124,Gradient clipping max_norm=1.0 stabilizes training,add clip_grad_norm_(1.0) before optimizer.step,optimizer,4,256,2,0.08,24576,64,0,0.5843,523,reverted,16,worse; no clipping is better
+2026-03-16T13:20:00Z,125,x0_lambdas init=0.2 stronger skip connection,x0_lambdas init 0.1->0.2,architecture,4,256,2,0.08,24576,64,0,0.5857,507,reverted,17,worse; 0.1 confirmed
+2026-03-16T13:30:00Z,126,TOTAL_BATCH=40960 more stable gradients,TOTAL_BATCH 24576->40960,hyperparameter,4,256,2,0.08,40960,64,0,0.5897,314,reverted,18,much worse; 24576 confirmed optimal
+2026-03-16T13:40:00Z,127,MATRIX_LR=0.078 ultra-fine tune,MATRIX_LR 0.08->0.078,hyperparameter,4,256,2,0.078,24576,64,0,0.5837,507,reverted,19,worse; 0.08 confirmed
+2026-03-16T13:50:00Z,128,Constant momentum=0.95 no ramp needed?,momentum ramp disabled (frac=1.0 always),optimizer,4,256,2,0.08,24576,64,0,0.5944,501,reverted,20,much worse; ramp from 0.85->0.95 is critical
+2026-03-16T14:00:00Z,129,Rotary base=800 fine-tune below 1000,rotary base 1000->800,architecture,4,256,2,0.08,24576,64,0,0.5854,508,reverted,21,worse; 1000 confirmed
+2026-03-16T14:10:00Z,130,MLP 5x expansion more capacity,MLP expansion 4x->5x (12.1M params),architecture,4,256,2,0.08,24576,64,0,0.5819,497,reverted,22,slightly worse; 4x confirmed
+2026-03-16T14:20:00Z,131,resid_params LR multiplier 0.01->0.005,resid_params lr=scalar_lr*0.005,optimizer,4,256,2,0.08,24576,64,0,0.5844,505,reverted,23,worse; 0.01 multiplier confirmed
+2026-03-16T14:30:00Z,132,ve_gate_channels=64 2x more gate capacity,ve_gate_channels 32->64,architecture,4,256,2,0.08,24576,64,0,0.5831,524,reverted,24,slightly worse; 32 confirmed
+2026-03-16T14:40:00Z,133,UNEMBEDDING_LR=0.009 fine-tune between 0.008 and 0.010,UNEMBEDDING_LR 0.008->0.009,hyperparameter,4,256,2,0.09,24576,64,0,0.5798,527,kept,0,new best! improved over 0.5800
+2026-03-16T14:50:00Z,134,UNEMBEDDING_LR=0.0095 ultra-fine tune,UNEMBEDDING_LR 0.009->0.0095,hyperparameter,4,256,2,0.0095,24576,64,0,0.5804,525,reverted,1,worse; 0.009 confirmed
+2026-03-16T15:00:00Z,135,EMBEDDING_LR=1.25 re-tune with new config,EMBEDDING_LR 1.2->1.25,hyperparameter,4,256,2,0.08,24576,64,0,0.5813,519,reverted,2,worse; 1.2 confirmed
+2026-03-16T15:10:00Z,136,WARMDOWN_RATIO=0.80 re-tune with new config,WARMDOWN_RATIO 0.79->0.80,schedule,4,256,2,0.08,24576,64,0,0.5813,515,reverted,3,worse; 0.79 confirmed
+2026-03-16T15:20:00Z,137,SCALAR_LR=0.22 fine-tune,SCALAR_LR 0.25->0.22,hyperparameter,4,256,2,0.08,24576,64,0,0.5817,512,reverted,4,worse; 0.25 confirmed
+2026-03-16T15:30:00Z,138,FINAL_LR_FRAC=0.038 ultra-fine tune,FINAL_LR_FRAC 0.04->0.038,schedule,4,256,2,0.08,24576,64,0,0.5817,514,reverted,5,worse; 0.04 confirmed
+2026-03-16T15:40:00Z,139,WEIGHT_DECAY=0.14 fine-tune,WEIGHT_DECAY 0.15->0.14,hyperparameter,4,256,2,0.08,24576,64,0,0.5811,514,reverted,6,worse; 0.15 confirmed
+2026-03-16T15:50:00Z,140,Muon ramp=550 slightly longer,momentum ramp step/535->step/550,optimizer,4,256,2,0.08,24576,64,0,0.5824,508,reverted,7,worse; 535 confirmed
+2026-03-16T16:00:00Z,141,UNEMBEDDING_LR=0.0085 fine-tune lower,UNEMBEDDING_LR 0.009->0.0085,hyperparameter,4,256,2,0.0085,24576,64,0,0.5854,506,reverted,8,worse; 0.009 confirmed
+2026-03-16T16:10:00Z,142,lm_head std=0.0025 fine-tune,lm_head init std 0.002->0.0025,architecture,4,256,2,0.08,24576,64,0,0.5828,505,reverted,9,worse; 0.002 confirmed
+2026-03-16T16:20:00Z,143,Rotary base=900 fine-tune,rotary base 1000->900,architecture,4,256,2,0.08,24576,64,0,0.5866,506,reverted,10,worse; 1000 confirmed
+2026-03-16T16:30:00Z,144,MATRIX_LR=0.082 ultra-fine tune,MATRIX_LR 0.08->0.082,hyperparameter,4,256,2,0.082,24576,64,0,0.5815,514,reverted,11,worse; 0.08 confirmed
+2026-03-16T16:40:00Z,145,WARMDOWN_RATIO=0.785 ultra-fine tune,WARMDOWN_RATIO 0.79->0.785,schedule,4,256,2,0.08,24576,64,0,0.5817,512,reverted,12,worse; 0.79 confirmed
+2026-03-16T16:50:00Z,146,EMBEDDING_LR=1.18 fine-tune,EMBEDDING_LR 1.2->1.18,hyperparameter,4,256,2,0.08,24576,64,0,0.5817,518,reverted,13,worse; 1.2 confirmed
+2026-03-16T17:00:00Z,147,EMBEDDING_LR=1.22 fine-tune upper,EMBEDDING_LR 1.2->1.22,hyperparameter,4,256,2,0.08,24576,64,0,0.5823,516,reverted,14,worse; 1.2 confirmed
+2026-03-16T17:10:00Z,148,DEVICE_BATCH=12 single grad_accum step,DEVICE_BATCH_SIZE 4->12 (grad_accum 3->1),hyperparameter,4,256,2,0.08,24576,64,0,0.5850,505,reverted,15,worse; DEVICE_BATCH=4 confirmed
+2026-03-16T17:20:00Z,149,Softcap=12 fine-tune logit constraint,softcap 15->12,architecture,4,256,2,0.08,24576,64,0,0.5806,510,reverted,16,slightly worse; 15 confirmed
+2026-03-16T17:30:00Z,150,Adam eps=1e-8 standard vs 1e-10 aggressive,Adam eps 1e-10->1e-8 all groups,optimizer,4,256,2,0.08,24576,64,0,0.5800,527,reverted,17,very slightly worse; 1e-10 confirmed
+2026-03-16T17:40:00Z,151,SCALAR_LR=0.26 fine-tune between 0.25 and 0.3,SCALAR_LR 0.25->0.26,hyperparameter,4,256,2,0.08,24576,64,0,0.5800,528,reverted,18,slightly worse; 0.25 confirmed
+2026-03-16T17:50:00Z,152,WEIGHT_DECAY=0.152 ultra-fine tune,WEIGHT_DECAY 0.15->0.152,hyperparameter,4,256,2,0.08,24576,64,0,0.5803,527,reverted,19,worse; 0.15 confirmed
+2026-03-16T18:00:00Z,153,Muon momentum end=0.96 fine-tune,momentum end 0.95->0.96,optimizer,4,256,2,0.08,24576,64,0,0.5810,526,reverted,20,worse; 0.95 confirmed
+2026-03-16T18:10:00Z,154,lm_head std=0.0018 fine-tune below 0.002,lm_head init std 0.002->0.0018,architecture,4,256,2,0.08,24576,64,0,0.5811,528,reverted,21,worse; 0.002 confirmed
+2026-03-16T18:20:00Z,155,DEVICE_BATCH=1 maximum gradient noise,DEVICE_BATCH_SIZE 4->1 (grad_accum 3->12),hyperparameter,4,256,2,0.08,24576,64,0,0.5838,509,reverted,22,worse; DEVICE_BATCH=4 confirmed
+2026-03-16T18:30:00Z,156,SiLU activation instead of ReLU2,MLP activation relu2->silu,architecture,4,256,2,0.08,24576,64,0,0.5844,517,reverted,23,worse; relu2 is best
+2026-03-16T18:40:00Z,157,UNEMBEDDING_LR=0.0092 ultra-fine tune,UNEMBEDDING_LR 0.009->0.0092,hyperparameter,4,256,2,0.0092,24576,64,0,0.5797,525,kept,0,new best! improved over 0.5798
+2026-03-16T18:50:00Z,158,UNEMBEDDING_LR=0.0091 fine-tune below 0.0092,UNEMBEDDING_LR 0.0092->0.0091,hyperparameter,4,256,2,0.0091,24576,64,0,0.5808,520,reverted,1,worse; 0.0092 confirmed
+2026-03-16T19:00:00Z,159,EMBEDDING_LR=1.21 re-tune with new config,EMBEDDING_LR 1.2->1.21,hyperparameter,4,256,2,0.0092,24576,64,0,0.5803,523,reverted,2,worse; 1.2 confirmed
+2026-03-16T19:10:00Z,160,SCALAR_LR=0.245 ultra-fine tune,SCALAR_LR 0.25->0.245,hyperparameter,4,256,2,0.0092,24576,64,0,0.5802,521,reverted,3,worse; 0.25 confirmed
+2026-03-16T19:20:00Z,161,WARMDOWN_RATIO=0.791 ultra-fine tune,WARMDOWN_RATIO 0.79->0.791,schedule,4,256,2,0.0092,24576,64,0,0.5794,528,kept,0,new best! improved over 0.5797
+2026-03-16T19:30:00Z,162,WARMDOWN_RATIO=0.792 further fine-tune,WARMDOWN_RATIO 0.791->0.792,schedule,4,256,2,0.0092,24576,64,0,0.5800,524,reverted,1,worse; 0.791 confirmed
+2026-03-16T19:40:00Z,163,MATRIX_LR=0.079 ultra-fine tune final experiment,MATRIX_LR 0.08->0.079,hyperparameter,4,256,2,0.079,24576,64,0,0.5805,523,reverted,2,worse; 0.08 confirmed as final best

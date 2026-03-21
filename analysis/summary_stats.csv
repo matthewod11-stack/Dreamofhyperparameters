@@ -1,0 +1,6 @@
+Agent,Total Experiments,Valid Experiments,Kept,Reverted,Success Rate,Best val_bpb,Categories Used,Category List
+Sonnet 4.6 (1M),163,162,34,128,21.0%,0.5794,5,"4, architecture, hyperparameter, optimizer, schedule"
+Opus 4.6 (200K),163,161,21,140,13.0%,0.5802,5,"architecture, hyperparameter, optimizer, other, schedule"
+Opus 4.6 (1M),163,159,31,128,19.5%,0.5757,5,"architecture, hyperparameter, optimizer, other, schedule"
+Gemini 3 Flash,167,159,13,146,8.2%,0.5848,3,"architecture, hyperparameter, schedule"
+GPT-5.4,163,162,10,152,6.2%,0.5923,2,"hyperparameter, schedule"

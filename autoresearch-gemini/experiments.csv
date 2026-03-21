@@ -1,0 +1,168 @@
+timestamp,experiment_number,hypothesis,change_description,change_category,depth,dim,num_heads,learning_rate,batch_size,aspect_ratio,warmup_steps,val_bpb,steps_completed,kept_or_reverted,experiments_since_last_improvement,notes
+2026-03-13 12:00:00,1,baseline,none,baseline,4,256,2,0.04,65536,64,0,0.6315,205,kept,0,TinyStories baseline
+2026-03-15 12:05:00,2,Reducing matrix learning rate to 0.02,MATRIX_LR 0.04 -> 0.02,hyperparameter,4,256,2,0.02,65536,64,0,0.6487,208,reverted,1,Worse than baseline
+2026-03-15 12:15:00,3,Increasing matrix learning rate to 0.06,MATRIX_LR 0.04 -> 0.06,hyperparameter,4,256,2,0.06,65536,64,0,0.6258,207,kept,0,New best val_bpb
+2026-03-15 12:25:00,4,Increasing matrix learning rate to 0.08,MATRIX_LR 0.06 -> 0.08,hyperparameter,4,256,2,0.08,65536,64,0,0.6227,207,kept,0,New best val_bpb
+2026-03-15 12:35:00,5,Increasing matrix learning rate to 0.12,MATRIX_LR 0.08 -> 0.12,hyperparameter,4,256,2,0.12,65536,64,0,0.6376,202,reverted,1,Worse than 0.08
+2026-03-15 12:45:00,6,Halving batch size to 32768,TOTAL_BATCH_SIZE 65536 -> 32768,hyperparameter,4,256,2,0.08,32768,64,0,0.5989,383,kept,0,Massive improvement in val_bpb
+2026-03-15 12:55:00,7,Halving batch size to 16384,TOTAL_BATCH_SIZE 32768 -> 16384,hyperparameter,4,256,2,0.08,16384,64,0,0.5987,732,kept,0,Slight improvement
+2026-03-15 13:05:00,8,Increasing model width to dim=320,ASPECT_RATIO 64 -> 80,architecture,4,320,3,0.08,16384,80,0,0.6074,507,reverted,1,Worse than dim=256
+2026-03-15 13:15:00,9,Introducing 5% warmup phase,WARMUP_RATIO 0.0 -> 0.05,schedule,4,256,2,0.08,16384,64,0.05,0.5998,751,reverted,1,Worse than no warmup
+2026-03-15 13:25:00,10,Scaling LR linearly with batch size,MATRIX_LR 0.08 -> 0.16,hyperparameter,4,256,2,0.16,16384,64,0,0.6114,749,reverted,1,Worse than 0.08
+2026-03-15 13:35:00,11,Retrying best config,none,baseline,4,256,2,0.08,16384,64,0,0.5978,740,kept,0,Slightly better than previous best
+2026-03-15 13:45:00,12,Increasing model depth to 5 layers,DEPTH 4 -> 5,architecture,5,320,3,0.08,16384,64,0,0.6186,420,reverted,1,Worse than depth=4
+2026-03-15 13:55:00,13,Increasing head dimension to 256,HEAD_DIM 128 -> 256,architecture,4,256,1,0.08,16384,64,0,0.5959,859,kept,0,New best val_bpb
+2026-03-15 14:05:00,14,Increasing matrix learning rate to 0.10,MATRIX_LR 0.08 -> 0.10,hyperparameter,4,256,1,0.10,16384,64,0,0.5973,859,reverted,1,Worse than 0.08
+2026-03-15 14:15:00,15,Reducing matrix learning rate to 0.06,MATRIX_LR 0.08 -> 0.06,hyperparameter,4,256,1,0.06,16384,64,0,0.5901,854,kept,0,New best val_bpb
+2026-03-15 14:25:00,16,Reducing matrix learning rate to 0.04,MATRIX_LR 0.06 -> 0.04,hyperparameter,4,256,1,0.04,16384,64,0,0.5907,850,reverted,1,Slightly worse than 0.06
+2026-03-15 14:35:00,17,Testing SSSL window pattern,WINDOW_PATTERN L -> SSSL,architecture,4,256,1,0.06,16384,64,0,0.5913,843,reverted,1,Worse than L pattern
+2026-03-15 14:45:00,18,Retrying dim=320 with optimized LR,ASPECT_RATIO 64 -> 80,architecture,4,320,2,0.06,16384,80,0,0.6184,402,reverted,1,Worse than dim=256
+2026-03-15 14:55:00,19,Testing 1% warmup phase,WARMUP_RATIO 0.0 -> 0.01,schedule,4,256,1,0.06,16384,64,0.01,0.5935,838,reverted,1,Worse than no warmup
+2026-03-15 15:05:00,20,Testing LLLS window pattern,WINDOW_PATTERN L -> LLLS,architecture,4,256,1,0.06,16384,64,0,0.5905,847,reverted,1,Worse than L pattern
+2026-03-15 15:15:00,21,Testing shallower wider model (depth=3),DEPTH 4 -> 3 ASPECT_RATIO 64 -> 128,architecture,3,384,2,0.06,16384,128,0,0.6107,493,reverted,1,Worse than depth=4
+2026-03-15 15:25:00,22,Testing SLSL window pattern,WINDOW_PATTERN L -> SLSL,architecture,4,256,1,0.06,16384,64,0,0.5922,845,reverted,1,Worse than L pattern
+2026-03-15 15:35:00,23,Increasing scalar learning rate to 1.0,SCALAR_LR 0.5 -> 1.0,hyperparameter,4,256,1,0.06,16384,64,0,0.5929,863,reverted,1,Worse than 0.5
+2026-03-15 15:45:00,24,Retrying dim=320 with MATRIX_LR=0.04,ASPECT_RATIO 64 -> 80 MATRIX_LR 0.06 -> 0.04,architecture,4,320,2,0.04,16384,80,0,0.6144,409,reverted,1,Worse than dim=256
+2026-03-15 15:55:00,25,Testing SLLL window pattern,WINDOW_PATTERN L -> SLLL,architecture,4,256,1,0.06,16384,64,0,0.5890,874,kept,0,New best val_bpb
+2026-03-15 16:05:00,26,Increasing weight decay to 0.4,WEIGHT_DECAY 0.2 -> 0.4,hyperparameter,4,256,1,0.06,16384,64,0,0.5965,876,reverted,1,Worse than 0.2
+2026-03-15 16:15:00,27,Testing LLSL window pattern,WINDOW_PATTERN SLLL -> LLSL,architecture,4,256,1,0.06,16384,64,0,0.5888,882,kept,0,New best val_bpb
+2026-03-15 16:25:00,28,Increasing scalar learning rate to 0.6,SCALAR_LR 0.5 -> 0.6,hyperparameter,4,256,1,0.06,16384,64,0,0.5903,880,reverted,1,Slightly worse than 0.5
+2026-03-15 16:35:00,29,Increasing ASPECT_RATIO to 72,ASPECT_RATIO 64 -> 72,architecture,4,288,2,0.06,16384,72,0,0.6173,411,reverted,1,Worse than ASPECT_RATIO=64
+2026-03-15 16:45:00,30,Testing LLSS window pattern,WINDOW_PATTERN LLSL -> LLSS,architecture,4,256,1,0.06,16384,64,0,0.5886,882,kept,0,New best val_bpb
+2026-03-15 16:55:00,31,Increasing scalar learning rate to 0.55,SCALAR_LR 0.5 -> 0.55,hyperparameter,4,256,1,0.06,16384,64,0,0.5871,881,kept,0,New best val_bpb
+2026-03-15 17:05:00,32,Testing LSLS window pattern,WINDOW_PATTERN LLSS -> LSLS,architecture,4,256,1,0.06,16384,64,0,0.5888,882,reverted,1,Worse than LLSS
+2026-03-15 17:15:00,33,Testing LSSS window pattern,WINDOW_PATTERN LLSS -> LSSS,architecture,4,256,1,0.06,16384,64,0,0.5885,880,reverted,1,Worse than LLSS
+2026-03-15 17:25:00,34,Increasing ASPECT_RATIO to 68,ASPECT_RATIO 64 -> 68,architecture,4,272,2,0.06,16384,68,0,0.6128,415,reverted,1,Worse than ASPECT_RATIO=64
+2026-03-15 17:35:00,35,Testing SSLL window pattern,WINDOW_PATTERN LLSS -> SSLL,architecture,4,256,1,0.06,16384,64,0,0.5887,883,reverted,1,Worse than LLSS
+2026-03-15 17:45:00,36,Increasing scalar learning rate to 0.575,SCALAR_LR 0.55 -> 0.575,hyperparameter,4,256,1,0.06,16384,64,0,0.5885,883,reverted,1,Worse than 0.55
+2026-03-15 17:55:00,37,Testing SSSS window pattern,WINDOW_PATTERN LLSS -> SSSS,architecture,4,256,1,0.06,16384,64,0,0.5881,882,reverted,1,Worse than LLSS
+2026-03-15 18:05:00,38,Testing SLSS window pattern,WINDOW_PATTERN LLSS -> SLSS,architecture,4,256,1,0.06,16384,64,0,0.5889,883,reverted,1,Worse than LLSS
+2026-03-15 18:15:00,39,Increasing weight decay to 0.25,WEIGHT_DECAY 0.2 -> 0.25,hyperparameter,4,256,1,0.06,16384,64,0,0.5890,883,reverted,1,Worse than 0.2
+2026-03-15 18:25:00,40,Testing LSLS with MATRIX_LR=0.04,WINDOW_PATTERN LLSS -> LSLS MATRIX_LR 0.06 -> 0.04,architecture,4,256,1,0.04,16384,64,0,0.5872,882,reverted,1,Slightly worse than 0.5871
+2026-03-15 18:35:00,41,Testing SLLS with MATRIX_LR=0.04,WINDOW_PATTERN LLSS -> SLLS MATRIX_LR 0.06 -> 0.04,architecture,4,256,1,0.04,16384,64,0,0.5904,846,reverted,1,Worse than LLSS
+2026-03-15 18:45:00,42,Increasing scalar learning rate to 0.56,SCALAR_LR 0.55 -> 0.56,hyperparameter,4,256,1,0.06,16384,64,0,0.5901,852,reverted,1,Worse than 0.55
+2026-03-15 18:45:00,43,Testing LLSL with MATRIX_LR=0.04,WINDOW_PATTERN LLSS -> LLSL MATRIX_LR 0.06 -> 0.04,architecture,4,256,1,0.04,16384,64,0,0.5897,850,reverted,1,Worse than LLSS
+2026-03-15 19:05:00,44,Reducing matrix learning rate to 0.05,MATRIX_LR 0.06 -> 0.05,hyperparameter,4,256,1,0.05,16384,64,0,0.5879,876,reverted,1,Worse than 0.06
+2026-03-15 19:15:00,45,Increasing matrix learning rate to 0.07,MATRIX_LR 0.06 -> 0.07,hyperparameter,4,256,1,0.07,16384,64,0,0.5916,865,reverted,1,Worse than 0.06
+2026-03-15 19:15:00,45,Increasing matrix learning rate to 0.07,MATRIX_LR 0.06 -> 0.07,hyperparameter,4,256,1,0.07,16384,64,0,0.5887,867,reverted,1,Worse than 0.06
+2026-03-15 19:25:00,46,Increasing ASPECT_RATIO to 66,ASPECT_RATIO 64 -> 66,architecture,4,264,2,0.06,16384,66,0,0.6133,413,reverted,1,Worse than 64 due to rounding to dim=512
+2026-03-15 19:35:00,47,Increasing scalar learning rate to 0.56,SCALAR_LR 0.55 -> 0.56,hyperparameter,4,256,1,0.06,16384,64,0,0.5899,856,reverted,1,Worse than 0.55
+2026-03-15 19:45:00,48,Reducing matrix learning rate to 0.055,MATRIX_LR 0.06 -> 0.055,hyperparameter,4,256,1,0.055,16384,64,0,0.5894,848,reverted,1,Worse than 0.06
+2026-03-15 19:55:00,49,Increasing matrix learning rate to 0.065,MATRIX_LR 0.06 -> 0.065,hyperparameter,4,256,1,0.065,16384,64,0,0.5930,835,reverted,1,Worse than 0.06
+2026-03-15 20:05:00,50,Reducing scalar learning rate to 0.54,SCALAR_LR 0.55 -> 0.54,hyperparameter,4,256,1,0.06,16384,64,0,0.5914,842,reverted,1,Worse than 0.55
+2026-03-15 20:15:00,51,Increasing ASPECT_RATIO to 65,ASPECT_RATIO 64 -> 65,architecture,4,260,2,0.06,16384,65,0,0.6154,405,reverted,1,Worse than 64 due to rounding to dim=512
+2026-03-15 20:25:00,52,Increasing HEAD_DIM to 512,HEAD_DIM 256 -> 512,architecture,4,256,1,0.06,16384,64,0,0.6179,450,reverted,1,Worse than 256 due to rounding to dim=512
+2026-03-15 20:35:00,53,Increasing matrix learning rate to 0.0625,MATRIX_LR 0.06 -> 0.0625,hyperparameter,4,256,1,0.0625,16384,64,0,0.5898,864,reverted,1,Worse than 0.06
+2026-03-15 20:45:00,54,Reducing matrix learning rate to 0.0575,MATRIX_LR 0.06 -> 0.0575,hyperparameter,4,256,1,0.0575,16384,64,0,0.5883,866,reverted,1,Worse than 0.06
+2026-03-15 20:55:00,55,Increasing weight decay to 0.22,WEIGHT_DECAY 0.2 -> 0.22,hyperparameter,4,256,1,0.06,16384,64,0,0.5899,860,reverted,1,Worse than 0.2
+2026-03-15 21:05:00,56,Reducing matrix learning rate to 0.0525,MATRIX_LR 0.06 -> 0.0525,hyperparameter,4,256,1,0.0525,16384,64,0,0.5887,863,reverted,1,Worse than 0.06
+2026-03-15 21:15:00,57,Increasing scalar learning rate to 0.555,SCALAR_LR 0.55 -> 0.555,hyperparameter,4,256,1,0.06,16384,64,0,0.5886,860,reverted,1,Worse than 0.55
+2026-03-15 21:25:00,58,Increasing matrix learning rate to 0.06125,MATRIX_LR 0.06 -> 0.06125,hyperparameter,4,256,1,0.06125,16384,64,0,0.5890,863,reverted,1,Worse than 0.06
+2026-03-15 21:35:00,59,Reducing matrix learning rate to 0.05875,MATRIX_LR 0.06 -> 0.05875,hyperparameter,4,256,1,0.05875,16384,64,0,0.5895,861,reverted,1,Worse than 0.06
+2026-03-15 21:45:00,60,Increasing weight decay to 0.21,WEIGHT_DECAY 0.2 -> 0.21,hyperparameter,4,256,1,0.06,16384,64,0,0.5894,858,reverted,1,Worse than 0.2
+2026-03-15 21:55:00,61,Increasing scalar learning rate to 0.5525,SCALAR_LR 0.55 -> 0.5525,hyperparameter,4,256,1,0.06,16384,64,0,0.5885,863,reverted,1,Worse than 0.55
+2026-03-15 22:05:00,62,Increasing matrix learning rate to 0.0606,MATRIX_LR 0.06 -> 0.0606,hyperparameter,4,256,1,0.0606,16384,64,0,0.5890,864,reverted,1,Worse than 0.06
+2026-03-15 22:15:00,63,Increasing scalar learning rate to 0.55125,SCALAR_LR 0.55 -> 0.55125,hyperparameter,4,256,1,0.06,16384,64,0,0.5885,865,reverted,1,Worse than 0.55
+2026-03-15 22:30:00,64,Increasing scalar learning rate to 0.550625,SCALAR_LR 0.55 -> 0.550625,hyperparameter,4,256,1,0.06,16384,64,0,0.5895,858,reverted,1,Worse than 0.55
+2026-03-15 22:45:00,65,Increasing weight decay to 0.205,WEIGHT_DECAY 0.2 -> 0.205,hyperparameter,4,256,1,0.06,16384,64,0,0.5883,880,reverted,1,Worse than 0.2
+2026-03-15 22:55:00,66,Increasing matrix learning rate to 0.0603,MATRIX_LR 0.06 -> 0.0603,hyperparameter,4,256,1,0.0603,16384,64,0,0.5884,867,reverted,1,Worse than 0.06
+2026-03-15 23:05:00,67,Increasing scalar learning rate to 0.5503,SCALAR_LR 0.55 -> 0.5503,hyperparameter,4,256,1,0.06,16384,64,0,0.5884,879,reverted,1,Worse than 0.55
+2026-03-15 23:15:00,68,Reducing matrix learning rate to 0.0597,MATRIX_LR 0.06 -> 0.0597,hyperparameter,4,256,1,0.0597,16384,64,0,0.5895,862,reverted,1,Worse than 0.06
+2026-03-15 23:30:00,69,Increasing scalar learning rate to 0.5501,SCALAR_LR 0.55 -> 0.5501,hyperparameter,4,256,1,0.06,16384,64,0,0.5890,861,reverted,1,Worse than 0.55
+2026-03-15 23:45:00,70,Increasing matrix learning rate to 0.0601,MATRIX_LR 0.06 -> 0.0601,hyperparameter,4,256,1,0.0601,16384,64,0,0.5882,873,reverted,1,Worse than 0.06
+2026-03-16 00:00:00,71,Increasing scalar learning rate to 0.55005,SCALAR_LR 0.55 -> 0.55005,hyperparameter,4,256,1,0.06,16384,64,0,0.5902,849,reverted,1,Worse than 0.55
+2026-03-16 00:15:00,72,Reducing matrix learning rate to 0.0599,MATRIX_LR 0.06 -> 0.0599,hyperparameter,4,256,1,0.0599,16384,64,0,0.5907,847,reverted,1,Worse than 0.06
+2026-03-16 00:30:00,73,Increasing scalar learning rate to 0.550025,SCALAR_LR 0.55 -> 0.550025,hyperparameter,4,256,1,0.06,16384,64,0,0.5906,848,reverted,1,Worse than 0.55
+2026-03-16 00:45:00,74,Increasing matrix learning rate to 0.06005,MATRIX_LR 0.06 -> 0.06005,hyperparameter,4,256,1,0.06005,16384,64,0,0.5902,846,reverted,1,Worse than 0.06
+2026-03-16 01:00:00,75,Increasing scalar learning rate to 0.5500125,SCALAR_LR 0.55 -> 0.5500125,hyperparameter,4,256,1,0.06,16384,64,0,0.5911,848,reverted,1,Worse than 0.55
+2026-03-16 01:15:00,76,Increasing matrix learning rate to 0.060025,MATRIX_LR 0.06 -> 0.060025,hyperparameter,4,256,1,0.060025,16384,64,0,0.5904,846,reverted,1,Worse than 0.06
+2026-03-16 01:30:00,77,Increasing scalar learning rate to 0.55000625,SCALAR_LR 0.55 -> 0.55000625,hyperparameter,4,256,1,0.06,16384,64,0,0.5904,846,reverted,1,Worse than 0.55
+2026-03-16 01:45:00,78,Increasing matrix learning rate to 0.0600125,MATRIX_LR 0.06 -> 0.0600125,hyperparameter,4,256,1,0.0600125,16384,64,0,0.5903,840,reverted,1,Worse than 0.06
+2026-03-16 02:00:00,80,Increasing Adam beta1 to 0.9,ADAM_BETAS (0.8, 0.95) -> (0.9, 0.95),hyperparameter,4,256,1,0.06,16384,64,0,0.5921,845,reverted,1,Worse than 0.8
+2026-03-16 02:15:00,81,Testing FINAL_LR_FRAC=0.1,FINAL_LR_FRAC 0.0 -> 0.1,hyperparameter,4,256,1,0.06,16384,64,0,0.5907,843,reverted,1,Worse than 0.0
+2026-03-16 02:30:00,82,Testing n_head=4 (HEAD_DIM=64),HEAD_DIM 256 -> 64,architecture,4,256,4,0.06,16384,64,0,0.6138,585,reverted,1,Worse than n_head=1
+2026-03-16 02:45:00,83,Reducing weight decay to 0.1,WEIGHT_DECAY 0.2 -> 0.1,hyperparameter,4,256,1,0.06,16384,64,0,0.5874,844,reverted,1,Worse than 0.2
+2026-03-16 03:00:00,84,Increasing scalar learning rate to 0.7,SCALAR_LR 0.55 -> 0.7,hyperparameter,4,256,1,0.06,16384,64,0,0.5946,844,reverted,1,Worse than 0.55
+2026-03-16 03:15:00,85,Testing LSLS with SCALAR_LR=0.4,WINDOW_PATTERN LLSS -> LSLS SCALAR_LR 0.55 -> 0.4,architecture,4,256,1,0.06,16384,64,0,0.5945,845,reverted,1,Worse than LLSS
+2026-03-16 03:30:00,86,Increasing embedding learning rate to 0.8,EMBEDDING_LR 0.6 -> 0.8,hyperparameter,4,256,1,0.06,16384,64,0,0.5918,842,reverted,1,Worse than 0.6
+2026-03-16 03:45:00,87,Reducing weight decay to 0.15,WEIGHT_DECAY 0.2 -> 0.15,hyperparameter,4,256,1,0.06,16384,64,0,0.5891,846,reverted,1,Worse than 0.2
+2026-03-16 04:00:00,88,Reducing scalar learning rate to 0.5,SCALAR_LR 0.55 -> 0.5,hyperparameter,4,256,1,0.06,16384,64,0,0.5916,844,reverted,1,Worse than 0.55
+2026-03-16 04:15:00,89,Testing LSLS with MATRIX_LR=0.05,WINDOW_PATTERN LLSS -> LSLS MATRIX_LR 0.06 -> 0.05,architecture,4,256,1,0.05,16384,64,0,0.5987,790,reverted,1,Worse than LLSS
+2026-03-16 04:30:00,90,Reducing embedding learning rate to 0.5,EMBEDDING_LR 0.6 -> 0.5,hyperparameter,4,256,1,0.06,16384,64,0,-1,492,reverted,1,Run timed out or stalled
+2026-03-16 04:45:00,91,Increasing unembedding learning rate to 0.006,UNEMBEDDING_LR 0.004 -> 0.006,hyperparameter,4,256,1,0.06,16384,64,0,-1,186,reverted,1,Run timed out or stalled
+2026-03-16 05:00:00,92,Increasing scalar learning rate to 0.6,SCALAR_LR 0.55 -> 0.6,hyperparameter,4,256,1,0.06,16384,64,0,-1,467,reverted,1,Run timed out or stalled
+2026-03-16 05:15:00,93,Reducing weight decay to 0.18,WEIGHT_DECAY 0.2 -> 0.18,hyperparameter,4,256,1,0.06,16384,64,0,-1,322,reverted,1,Run timed out or stalled
+2026-03-16 05:30:00,94,Reducing scalar learning rate to 0.525,SCALAR_LR 0.55 -> 0.525,hyperparameter,4,256,1,0.06,16384,64,0,-1,329,reverted,1,Run timed out or stalled
+2026-03-16 05:45:00,95,Increasing matrix learning rate to 0.065,MATRIX_LR 0.06 -> 0.065,hyperparameter,4,256,1,0.065,16384,64,0,0.5891,875,reverted,1,Worse than 0.06
+2026-03-16 06:00:00,96,Increasing embedding learning rate to 0.7,EMBEDDING_LR 0.6 -> 0.7,hyperparameter,4,256,1,0.06,16384,64,0,0.5880,876,reverted,1,Worse than 0.6
+2026-03-16 06:15:00,97,Testing ADAM_BETAS=(0.85, 0.95),ADAM_BETAS (0.8, 0.95) -> (0.85, 0.95),hyperparameter,4,256,1,0.06,16384,64,0,0.5876,891,reverted,1,Worse than 0.8
+2026-03-16 06:15:00,97,Testing ADAM_BETAS=(0.85, 0.95),ADAM_BETAS (0.8, 0.95) -> (0.85, 0.95),hyperparameter,4,256,1,0.06,16384,64,0,0.5885,889,reverted,1,Worse than 0.8
+2026-03-16 06:30:00,98,Increasing weight decay to 0.25,WEIGHT_DECAY 0.2 -> 0.25,hyperparameter,4,256,1,0.06,16384,64,0,0.5887,886,reverted,1,Worse than 0.2
+2026-03-16 06:45:00,99,Increasing scalar learning rate to 0.575,SCALAR_LR 0.55 -> 0.575,hyperparameter,4,256,1,0.06,16384,64,0,0.5905,856,reverted,1,Worse than 0.55
+2026-03-16 07:00:00,100,Increasing matrix learning rate to 0.0625,MATRIX_LR 0.06 -> 0.0625,hyperparameter,4,256,1,0.0625,16384,64,0,0.5873,903,reverted,1,Worse than 0.06
+2026-03-16 07:15:00,101,Testing ADAM_BETAS=(0.82, 0.95),ADAM_BETAS (0.8, 0.95) -> (0.82, 0.95),hyperparameter,4,256,1,0.06,16384,64,0,0.5888,872,reverted,1,Worse than 0.8
+2026-03-16 07:30:00,102,Reducing weight decay to 0.19,WEIGHT_DECAY 0.2 -> 0.19,hyperparameter,4,256,1,0.06,16384,64,0,0.5886,861,reverted,1,Worse than 0.2
+2026-03-16 07:45:00,103,Reducing matrix learning rate to 0.0595,MATRIX_LR 0.06 -> 0.0595,hyperparameter,4,256,1,0.0595,16384,64,0,0.5877,874,reverted,1,Worse than 0.06
+2026-03-16 08:00:00,104,Increasing scalar learning rate to 0.5525,SCALAR_LR 0.55 -> 0.5525,hyperparameter,4,256,1,0.06,16384,64,0,0.5915,839,reverted,1,Worse than 0.55
+2026-03-16 08:15:00,105,Testing ADAM_BETAS=(0.78, 0.95),ADAM_BETAS (0.8, 0.95) -> (0.78, 0.95),hyperparameter,4,256,1,0.06,16384,64,0,0.5896,851,reverted,1,Worse than 0.8
+2026-03-16 08:30:00,106,Increasing weight decay to 0.21,WEIGHT_DECAY 0.2 -> 0.21,hyperparameter,4,256,1,0.06,16384,64,0,0.5888,883,reverted,1,Worse than 0.2
+2026-03-16 08:45:00,107,Reducing scalar learning rate to 0.5475,SCALAR_LR 0.55 -> 0.5475,hyperparameter,4,256,1,0.06,16384,64,0,0.5884,860,reverted,1,Worse than 0.55
+2026-03-16 09:00:00,108,Increasing matrix learning rate to 0.0602,MATRIX_LR 0.06 -> 0.0602,hyperparameter,4,256,1,0.0602,16384,64,0,0.5881,876,reverted,1,Worse than 0.06
+2026-03-16 09:15:00,108,Increasing matrix learning rate to 0.0602,MATRIX_LR 0.06 -> 0.0602,hyperparameter,4,256,1,0.0602,16384,64,0,0.5848,902,kept,0,New best val_bpb
+2026-03-16 09:15:00,109,Increasing Adam beta1 to 0.81,ADAM_BETAS (0.8, 0.95) -> (0.81, 0.95),hyperparameter,4,256,1,0.0602,16384,64,0,0.5849,900,reverted,1,Very close to best but worse
+2026-03-16 09:30:00,110,Increasing scalar learning rate to 0.551,SCALAR_LR 0.55 -> 0.551,hyperparameter,4,256,1,0.0602,16384,64,0,0.5889,860,reverted,1,Worse than 0.55
+2026-03-16 09:45:00,111,Increasing matrix learning rate to 0.0601,MATRIX_LR 0.0602 -> 0.0601,hyperparameter,4,256,1,0.0601,16384,64,0,0.5879,873,reverted,1,Worse than 0.0602
+2026-03-16 10:00:00,112,Increasing Adam beta1 to 0.79,ADAM_BETAS (0.8, 0.95) -> (0.79, 0.95),hyperparameter,4,256,1,0.0602,16384,64,0,0.5873,880,reverted,1,Worse than 0.8
+2026-03-16 10:15:00,113,Increasing scalar learning rate to 0.551,SCALAR_LR 0.55 -> 0.551,hyperparameter,4,256,1,0.0602,16384,64,0,0.5887,870,reverted,1,Worse than 0.55
+2026-03-16 10:15:00,113,Increasing scalar learning rate to 0.551 retry,SCALAR_LR 0.55 -> 0.551,hyperparameter,4,256,1,0.0602,16384,64,0,0.5887,870,reverted,1,Worse than 0.55
+2026-03-16 10:30:00,114,Increasing matrix learning rate to 0.0603,MATRIX_LR 0.0602 -> 0.0603,hyperparameter,4,256,1,0.0603,16384,64,0,0.5915,837,reverted,1,Worse than 0.0602
+2026-03-16 10:45:00,115,Reducing matrix learning rate to 0.06015,MATRIX_LR 0.0602 -> 0.06015,hyperparameter,4,256,1,0.06015,16384,64,0,0.5911,833,reverted,1,Worse than 0.0602
+2026-03-16 11:00:00,116,Increasing Adam beta1 to 0.805,ADAM_BETAS (0.8, 0.95) -> (0.805, 0.95),hyperparameter,4,256,1,0.0602,16384,64,0,0.5905,849,reverted,1,Worse than 0.8
+2026-03-16 10:45:00,117,Increasing scalar learning rate to 0.5505,SCALAR_LR 0.55 -> 0.5505,hyperparameter,4,256,1,0.0602,16384,64,0,0.5906,848,reverted,1,Worse than 0.55
+2026-03-16 11:15:00,118,Reducing matrix learning rate to 0.06015,MATRIX_LR 0.0602 -> 0.06015,hyperparameter,4,256,1,0.06015,16384,64,0,0.5884,865,reverted,1,Worse than 0.0602
+2026-03-16 11:30:00,119,Increasing weight decay to 0.205,WEIGHT_DECAY 0.2 -> 0.205,hyperparameter,4,256,1,0.0602,16384,64,0,0.5874,895,reverted,1,Worse than 0.2
+2026-03-16 11:45:00,120,Retrying matrix learning rate 0.0603 with correct scalar LR,MATRIX_LR 0.0602 -> 0.0603,hyperparameter,4,256,1,0.0603,16384,64,0,0.5876,878,reverted,1,Worse than 0.0602
+2026-03-16 12:00:00,121,Increasing matrix learning rate to 0.06025,MATRIX_LR 0.0602 -> 0.06025,hyperparameter,4,256,1,0.06025,16384,64,0,0.5887,873,reverted,1,Worse than 0.0602
+2026-03-16 12:15:00,122,Reducing matrix learning rate to 0.0601,MATRIX_LR 0.0602 -> 0.0601,hyperparameter,4,256,1,0.0601,16384,64,0,0.5874,881,reverted,1,Worse than 0.0602
+2026-03-16 12:30:00,123,Reducing weight decay to 0.195,WEIGHT_DECAY 0.2 -> 0.195,hyperparameter,4,256,1,0.0602,16384,64,0,0.5874,882,reverted,1,Worse than 0.2
+2026-03-16 12:45:00,124,Increasing matrix learning rate to 0.060225,MATRIX_LR 0.0602 -> 0.060225,hyperparameter,4,256,1,0.060225,16384,64,0,0.5899,856,reverted,1,Worse than 0.0602
+2026-03-16 13:00:00,125,Increasing matrix learning rate to 0.060175,MATRIX_LR 0.0602 -> 0.060175,hyperparameter,4,256,1,0.060175,16384,64,0,0.5867,892,reverted,1,Worse than 0.0602
+2026-03-16 13:15:00,126,Increasing matrix learning rate to 0.0601875,MATRIX_LR 0.060175 -> 0.0601875,hyperparameter,4,256,1,0.0601875,16384,64,0,0.5869,892,reverted,1,Worse than 0.0602
+2026-03-16 13:30:00,127,Increasing matrix learning rate to 0.0602125,MATRIX_LR 0.0601875 -> 0.0602125,hyperparameter,4,256,1,0.0602125,16384,64,0,0.5869,893,reverted,1,Worse than 0.0602
+2026-03-16 13:45:00,128,Increasing Adam beta1 to 0.802,ADAM_BETAS (0.8, 0.95) -> (0.802, 0.95),hyperparameter,4,256,1,0.0602,16384,64,0,0.5862,892,reverted,1,Worse than 0.8
+2026-03-16 14:00:00,129,Decreasing Adam beta2 to 0.94,ADAM_BETAS (0.8, 0.95) -> (0.8, 0.94),hyperparameter,4,256,1,0.0602,16384,64,0,0.5891,890,reverted,1,Worse than 0.95
+2026-03-16 14:15:00,130,Increasing Adam beta2 to 0.96,ADAM_BETAS (0.8, 0.95) -> (0.8, 0.96),hyperparameter,4,256,1,0.0602,16384,64,0,0.5859,891,reverted,1,Worse than 0.95
+2026-03-16 14:30:00,131,Increasing weight decay to 0.2025,WEIGHT_DECAY 0.2 -> 0.2025,hyperparameter,4,256,1,0.0602,16384,64,0,0.5871,890,reverted,1,Worse than 0.2
+2026-03-16 14:45:00,132,Reducing weight decay to 0.1975,WEIGHT_DECAY 0.2 -> 0.1975,hyperparameter,4,256,1,0.0602,16384,64,0,0.5871,889,reverted,1,Worse than 0.2
+2026-03-16 15:00:00,133,Increasing weight decay to 0.20125,WEIGHT_DECAY 0.2 -> 0.20125,hyperparameter,4,256,1,0.0602,16384,64,0,0.5877,888,reverted,1,Worse than 0.2
+2026-03-16 15:15:00,134,Reducing weight decay to 0.19875,WEIGHT_DECAY 0.2 -> 0.19875,hyperparameter,4,256,1,0.0602,16384,64,0,0.5867,890,reverted,1,Worse than 0.2
+2026-03-16 15:30:00,135,Increasing scalar learning rate to 0.55025,SCALAR_LR 0.55 -> 0.55025,hyperparameter,4,256,1,0.0602,16384,64,0,0.5882,876,reverted,1,Worse than 0.55
+2026-03-16 15:45:00,136,Increasing embedding learning rate to 0.65,EMBEDDING_LR 0.6 -> 0.65,hyperparameter,4,256,1,0.0602,16384,64,0,0.5895,861,reverted,1,Worse than 0.6
+2026-03-16 16:00:00,137,Reducing embedding learning rate to 0.55,EMBEDDING_LR 0.6 -> 0.55,hyperparameter,4,256,1,0.0602,16384,64,0,0.5879,877,reverted,1,Worse than 0.6
+2026-03-16 16:15:00,138,Increasing unembedding learning rate to 0.0045,UNEMBEDDING_LR 0.004 -> 0.0045,hyperparameter,4,256,1,0.0602,16384,64,0,0.5874,891,reverted,1,Worse than 0.004
+2026-03-16 16:30:00,139,Increasing embedding learning rate to 0.625,EMBEDDING_LR 0.6 -> 0.625,hyperparameter,4,256,1,0.0602,16384,64,0,0.5865,894,reverted,1,Worse than 0.6
+2026-03-16 17:00:00,140,Reducing embedding learning rate to 0.575,EMBEDDING_LR 0.6 -> 0.575,hyperparameter,4,256,1,0.0602,16384,64,0,0.5866,895,reverted,1,Worse than 0.6
+2026-03-16 17:15:00,141,Increasing scalar learning rate to 0.5501,SCALAR_LR 0.55 -> 0.5501,hyperparameter,4,256,1,0.0602,16384,64,0,0.5866,891,reverted,1,Worse than 0.55
+2026-03-16 17:30:00,142,Reducing scalar learning rate to 0.5499,SCALAR_LR 0.55 -> 0.5499,hyperparameter,4,256,1,0.0602,16384,64,0,0.5864,891,reverted,1,Worse than 0.55
+2026-03-16 17:45:00,143,Increasing Adam beta2 to 0.955,ADAM_BETAS (0.8, 0.95) -> (0.8, 0.955),hyperparameter,4,256,1,0.0602,16384,64,0,0.5862,892,reverted,1,Worse than 0.95
+2026-03-16 18:00:00,144,Halving batch size to 8192,TOTAL_BATCH_SIZE 16384 -> 8192,hyperparameter,4,256,1,0.0602,8192,64,0,0.6650,1108,reverted,1,Significant performance degradation
+2026-03-16 18:15:00,145,Testing LLLS window pattern,WINDOW_PATTERN LLSS -> LLLS,architecture,4,256,1,0.0602,16384,64,0,-1,395,reverted,1,Run timed out or stalled
+2026-03-16 18:30:00,146,Increasing scalar learning rate to 0.56,SCALAR_LR 0.55 -> 0.56,hyperparameter,4,256,1,0.0602,16384,64,0,-1,430,reverted,1,Run timed out or stalled
+2026-03-16 18:45:00,147,Increasing matrix learning rate to 0.06025,MATRIX_LR 0.0602 -> 0.06025,hyperparameter,4,256,1,0.06025,16384,64,0,-1,406,reverted,1,Run timed out or stalled
+2026-03-16 19:00:00,147,Increasing matrix learning rate to 0.06025,MATRIX_LR 0.0602 -> 0.06025,hyperparameter,4,256,1,0.06025,16384,64,0,0.6442,472,reverted,1,Significant performance degradation
+2026-03-16 19:15:00,148,Increasing weight decay to 0.2025,WEIGHT_DECAY 0.2 -> 0.2025,hyperparameter,4,256,1,0.0602,16384,64,0,0.5853,911,reverted,1,Slightly worse than 0.2
+2026-03-16 19:15:00,149,Increasing matrix learning rate to 0.0603 retry,MATRIX_LR 0.0602 -> 0.0603,hyperparameter,4,256,1,0.0603,16384,64,0,0.5850,914,reverted,1,Worse than 0.0602
+2026-03-16 19:30:00,150,Increasing matrix learning rate to 0.06025,MATRIX_LR 0.0602 -> 0.06025,hyperparameter,4,256,1,0.06025,16384,64,0,0.5851,911,reverted,1,Worse than 0.0602
+2026-03-16 19:45:00,151,Increasing weight decay to 0.20125,WEIGHT_DECAY 0.2 -> 0.20125,hyperparameter,4,256,1,0.0602,16384,64,0,0.5855,914,reverted,1,Worse than 0.2
+2026-03-16 20:00:00,151,Increasing weight decay to 0.20125 retry,WEIGHT_DECAY 0.2 -> 0.20125,hyperparameter,4,256,1,0.0602,16384,64,0,0.5851,913,reverted,1,Worse than 0.2
+2026-03-16 20:15:00,152,Increasing matrix learning rate to 0.060225 retry,MATRIX_LR 0.0602 -> 0.060225,hyperparameter,4,256,1,0.060225,16384,64,0,0.5851,913,reverted,1,Worse than 0.0602
+2026-03-16 20:15:00,153,Increasing scalar learning rate to 0.5505 retry,SCALAR_LR 0.55 -> 0.5505,hyperparameter,4,256,1,0.0602,16384,64,0,0.5857,911,reverted,1,Worse than 0.55
+2026-03-16 20:30:00,152,Increasing matrix learning rate to 0.060225,MATRIX_LR 0.0602 -> 0.060225,hyperparameter,4,256,1,0.060225,16384,64,0,0.5854,914,reverted,1,Worse than 0.0602
+2026-03-16 20:45:00,153,Increasing scalar learning rate to 0.5505 retry,SCALAR_LR 0.55 -> 0.5505,hyperparameter,4,256,1,0.0602,16384,64,0,0.5853,914,reverted,1,Worse than 0.55
+2026-03-16 21:00:00,154,Increasing Adam beta1 to 0.805 retry,ADAM_BETAS (0.8, 0.95) -> (0.805, 0.95),hyperparameter,4,256,1,0.0602,16384,64,0,0.5855,916,reverted,1,Worse than 0.8
+2026-03-16 21:15:00,156,Decreasing weight decay to 0.19875,WEIGHT_DECAY 0.2 -> 0.19875,hyperparameter,4,256,1,0.0602,16384,64,0,0.5847,914,active,1,New record by tiny margin
+2026-03-16 21:30:00,157,Decreasing weight decay to 0.1975,WEIGHT_DECAY 0.19875 -> 0.1975,hyperparameter,4,256,1,0.0602,16384,64,0,0.5847,912,active,1,New record by tiny margin
+2026-03-16 21:45:00,158,Decreasing weight decay to 0.19625,WEIGHT_DECAY 0.1975 -> 0.19625,hyperparameter,4,256,1,0.0602,16384,64,0,0.5842,914,active,1,New record by small margin
+2026-03-16 22:00:00,159,Decreasing weight decay to 0.195,WEIGHT_DECAY 0.19625 -> 0.195,hyperparameter,4,256,1,0.0602,16384,64,0,0.5853,914,reverted,1,Worse than 0.1975
+2026-03-16 22:15:00,159,Decreasing weight decay to 0.195 retry,WEIGHT_DECAY 0.19625 -> 0.195,hyperparameter,4,256,1,0.0602,16384,64,0,0.5849,914,reverted,1,Worse than 0.1975
+2026-03-16 22:30:00,160,Decreasing matrix learning rate to 0.06015,MATRIX_LR 0.0602 -> 0.06015,hyperparameter,4,256,1,0.06015,16384,64,0,0.5854,913,reverted,1,Worse than 0.0602

@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+uv.lock
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Nested git repos (each autoresearch-* was cloned separately)
+autoresearch-gemini/.git/
+autoresearch-GPT/.git/
+autoresearch-opus/.git/
+autoresearch-sonnet/.git/
+autoresearch-opus1mill/.git/
+
+# Cloned arxiv-style template (not our content)
+paper-template/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Claude Code local config
+.claude/
+
+# GPT experiment runner logs (verbose, 5.8MB)
+autoresearch-GPT/experiment_logs/
+autoresearch-GPT/experiment_loop.log
+
+# Environment
+.env
+.env.local

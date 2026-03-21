@@ -1,0 +1,61 @@
+AUTORESEARCH AGENT COMPARISON - QUICK REFERENCE
+================================================
+
+STEP 1: Clone repos (one time)
+------------------------------
+cd ~
+git clone https://github.com/miolini/autoresearch-macos.git autoresearch-codex
+git clone https://github.com/miolini/autoresearch-macos.git autoresearch-gemini
+(your existing repo is ~/autoresearch-claude or wherever it lives)
+
+Run prepare.py in each new clone:
+cd ~/autoresearch-codex && uv sync && uv run prepare.py
+cd ~/autoresearch-gemini && uv sync && uv run prepare.py
+
+STEP 2: Setup (do this now, in normal interactive mode)
+-------------------------------------------------------
+For Codex:
+  cd ~/autoresearch-codex
+  codex
+  [paste codex-setup-prompt.txt contents]
+  [confirm files created, then exit]
+
+For Gemini:
+  cd ~/autoresearch-gemini
+  gemini
+  [paste gemini-setup-prompt.txt contents]
+  [confirm files created, then exit]
+
+STEP 3: Run experiments sequentially (one at a time!)
+-----------------------------------------------------
+Keep caffeinate running in a separate terminal:
+  caffeinate -s
+
+Agent 1 - Claude (already running):
+  cd ~/autoresearch-claude
+  claude --dangerously-skip-permissions
+  > Read program.md and begin the experiment loop. Do not stop.
+
+Agent 2 - Codex (after Claude finishes):
+  cd ~/autoresearch-codex
+  codex --dangerously-bypass-approvals-and-sandbox
+  > Read program.md and begin the experiment loop. Do not stop.
+
+Agent 3 - Gemini (after Codex finishes):
+  cd ~/autoresearch-gemini
+  gemini --yolo
+  > Read program.md and begin the experiment loop. Do not stop.
+
+STEP 4: Collect results
+-----------------------
+After all three finish, grab the CSVs:
+  cp ~/autoresearch-claude/experiments.csv ~/research-results/claude-experiments.csv
+  cp ~/autoresearch-codex/experiments.csv ~/research-results/codex-experiments.csv
+  cp ~/autoresearch-gemini/experiments.csv ~/research-results/gemini-experiments.csv
+
+NOTES
+-----
+- Each agent gets ~100 experiments (about 8-9 hours at 5 min each)
+- If an agent stalls or crashes, check the CSV for how far it got
+- Total time for all three: roughly 24-27 hours
+- Do NOT run two agents at the same time (MPS memory conflict)

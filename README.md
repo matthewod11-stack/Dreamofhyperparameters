@@ -4,11 +4,9 @@
 
 We gave Claude Opus 4.6, Claude Sonnet 4.6, GPT-5.4, and Gemini 3 Flash the same ML research task using Karpathy's [autoresearch](https://github.com/karpathy/autoresearch) framework. Each agent autonomously hypothesized, coded, trained, and evaluated changes to a neural language model over 163 experiments. 819 experiments later, the differences in how they approach research are striking.
 
-<!-- Screenshot placeholder: uncomment when image is added
 <p align="center">
   <img src="docs/screenshots/convergence.png" alt="Convergence curves for all 5 agents" width="720">
 </p>
--->
 
 ---
 

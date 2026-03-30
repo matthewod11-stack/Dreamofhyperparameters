@@ -71,9 +71,11 @@ for folder, agent_name in AGENT_MAP.items():
     if not csv_path.exists():
         print(f"  SKIP: {csv_path} not found")
         continue
-    # Some CSVs have embedded commas in change_description or notes fields.
-    # Strategy: parse from both ends (first 3 and last 13 fields are clean).
-    import io, csv
+    # Some CSVs have embedded commas in change_description AND/OR notes fields.
+    # Strategy: fields 0-2 are always clean, fields 4-15 (change_category through
+    # experiments_since_last_improvement) are always clean. Find change_category
+    # by matching against known values, then rejoin change_description and notes.
+    VALID_CATEGORIES = {'baseline', 'hyperparameter', 'architecture', 'optimizer', 'schedule', 'other'}
     with open(csv_path, 'r') as fh:
         raw_lines = fh.readlines()
     header = raw_lines[0].strip().split(',')
@@ -84,14 +86,25 @@ for folder, agent_name in AGENT_MAP.items():
         if len(parts) == n_cols:
             fixed_rows.append(parts)
         elif len(parts) > n_cols:
-            extra = len(parts) - n_cols
-            # First 3 fields (timestamp, exp_number, hypothesis) are clean
-            # Field 3 (change_description) contains the embedded commas
-            # Fields 4-16 (13 fields from change_category onward) are clean
             front = parts[:3]
-            back = parts[-(n_cols - 4):]  # last 13 fields
-            mid = ','.join(parts[3:3 + extra + 1])  # rejoin change_description
-            fixed_rows.append(front + [mid] + back)
+            # Find change_category by scanning for a known category value
+            cat_idx = None
+            for j in range(3, len(parts)):
+                if parts[j].strip().lower() in VALID_CATEGORIES:
+                    cat_idx = j
+                    break
+            if cat_idx is not None:
+                change_desc = ','.join(parts[3:cat_idx])
+                # 12 clean fields: change_category through experiments_since_last_improvement
+                clean_middle = parts[cat_idx:cat_idx + 12]
+                notes = ','.join(parts[cat_idx + 12:])
+                fixed_rows.append(front + [change_desc] + clean_middle + [notes])
+            else:
+                # Fallback: old logic (all extra commas in change_description)
+                extra = len(parts) - n_cols
+                back = parts[-(n_cols - 4):]
+                mid = ','.join(parts[3:3 + extra + 1])
+                fixed_rows.append(front + [mid] + back)
     df = pd.DataFrame(fixed_rows, columns=header)
     # Convert numeric columns
     for col in ['experiment_number','depth','dim','num_heads','batch_size',

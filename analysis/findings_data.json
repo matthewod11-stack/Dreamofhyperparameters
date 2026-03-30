@@ -15,8 +15,8 @@
       "Reverted": 128,
       "Success Rate": "21.0%",
       "Best val_bpb": "0.5794",
-      "Categories Used": 5,
-      "Category List": "4, architecture, hyperparameter, optimizer, schedule"
+      "Categories Used": 4,
+      "Category List": "architecture, hyperparameter, optimizer, schedule"
     },
     {
       "Agent": "Opus 4.6 (200K)",

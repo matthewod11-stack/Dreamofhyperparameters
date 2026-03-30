@@ -1,0 +1,45 @@
+# LLM Agents as Autonomous ML Researchers
+
+## Project Overview
+
+Comparative study of 5 frontier AI agents running Karpathy's autoresearch framework. 819 total experiments across Claude Opus 4.6 (200K & 1M), Claude Sonnet 4.6, GPT-5.4, and Gemini 3 Flash. Paper drafted for arXiv submission.
+
+## Tech Stack
+
+- **Analysis:** Python (pandas, matplotlib, seaborn, numpy)
+- **Paper:** LaTeX (arxiv preprint style, compiled with tectonic)
+- **Data:** CSV experiment logs per agent
+- **Framework:** autoresearch (miolini/autoresearch-macos fork)
+- **Hardware:** M4 Pro Mac Mini, 48GB unified memory
+
+## Folder Structure
+
+```
+autoresearch-opus/        # Opus 4.6 (200K) — 163 experiments
+autoresearch-opus1mill/   # Opus 4.6 (1M) — 163 experiments
+autoresearch-sonnet/      # Sonnet 4.6 (1M) — 163 experiments
+autoresearch-GPT/         # GPT-5.4 — 163 experiments
+autoresearch-gemini/      # Gemini 3 Flash — 167 experiments
+analysis/                 # Python analysis, charts (PDF+PNG), FINDINGS.md
+paper/                    # LaTeX source, compiled PDF, bibliography, figures
+docs/                     # Screenshots for README
+```
+
+## Key Commands
+
+```bash
+# Run analysis
+cd analysis && python analyze.py
+
+# Compile paper
+cd paper && tectonic main.tex
+
+# View findings
+cat analysis/FINDINGS.md
+```
+
+## Data Notes
+
+- Sonnet and Gemini CSVs have embedded commas in change_description fields — use custom parser
+- Gemini run used gemini-3-flash-preview (not Pro) — noted as limitation
+- All agents started from same baseline: val_bpb = 0.6315

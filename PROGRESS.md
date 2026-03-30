@@ -2,6 +2,31 @@
 
 ---
 
+## Session: 2026-03-30 09:10
+
+### Completed
+- Set up local overnight tech-debt agent (adapted from morty-v2 pattern)
+  - Rewrote `docs/OVERNIGHT_AGENT.md` for Claude Desktop local task (was remote trigger)
+  - Created `prompts/overnight-agent.md` — thin wrapper with JSON log spec
+  - Created `state/` directory (gitignored) for run logs
+  - Updated `.gitignore` with `state/` entry
+  - Updated `CLAUDE.md` with Overnight Agent section
+- Previously removed remote CCR trigger (freed slot for higher-priority projects)
+
+### In Progress
+- Desktop task not yet created — config reported for manual setup
+
+### Issues Encountered
+- None
+
+### Next Session Should
+1. Create the Desktop task manually (config below)
+2. Execute Phase 0: install Goose + Aider, download Qwen3-Coder 30B, verify unattended modes
+3. Run Phase 1: Gemini CLI + Gemini 3 Pro
+4. Use template in `docs/OVERNIGHT_AGENT.md` when filing new tech-debt issues
+
+---
+
 ## Session: 2026-03-30 08:15
 
 ### Completed

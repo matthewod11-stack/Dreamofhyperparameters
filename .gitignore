@@ -29,6 +29,9 @@ paper-template/
 # Claude Code local config
 .claude/
 
+# Overnight agent run logs
+state/
+
 # GPT experiment runner logs (verbose, 5.8MB)
 autoresearch-GPT/experiment_logs/
 autoresearch-GPT/experiment_loop.log
